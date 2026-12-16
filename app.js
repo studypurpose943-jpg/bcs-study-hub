@@ -1,466 +1,598 @@
-const SUBJECTS = [
-  "বাংলা ভাষা ও সাহিত্য",
-  "ইংরেজি ভাষা ও সাহিত্য",
-  "বাংলাদেশ বিষয়াবলি",
-  "আন্তর্জাতিক বিষয়াবলি",
-  "গাণিতিক যুক্তি",
-  "সাধারণ বিজ্ঞান",
-  "কম্পিউটার ও তথ্যপ্রযুক্তি",
-  "মানসিক দক্ষতা",
-  "নৈতিকতা, মূল্যবোধ ও সুশাসন",
-  "ভূগোল, পরিবেশ ও দুর্যোগ ব্যবস্থাপনা"
-];
-
-// চাইলে এখানেই তোর Client ID বসিয়ে দিতে পারিস, নতুবা UI-এর "API Key সেটআপ" থেকে বসাতে পারবি
-const DEFAULT_CLIENT_ID = "973564775335-0qo8atg6tiiboum7pb15udocv59e4ns8.apps.googleusercontent.com";
-const DRIVE_SCOPE = "https://www.googleapis.com/auth/drive.file";
-const DRIVE_DATA_FILE = "bcs_study_hub_db.json";
-
-const state = {
-  subject: SUBJECTS[0],
-  date: new Date().toISOString().split("T")[0],
-  topic: "",
-  accessToken: null,
-  driveFileId: null,
-  db: {
-    entries: [],     // { id, subject, date, topic, sources: [], mcqs: [] }
-    examResults: []
-  },
-  activeMcqs: [],
-  timerInterval: null,
-  secondsLeft: 0
-};
-
-function getClientId() {
-  return localStorage.getItem("BCS_GOOGLE_CLIENT_ID") || DEFAULT_CLIENT_ID;
+:root {
+  --bg: #0b1120;
+  --surface: #111827;
+  --surface-2: #172033;
+  --surface-hover: #1e293b;
+  --text: #f1f5f9;
+  --muted: #94a3b8;
+  --primary: #1d6ce0;
+  --primary-hover: #1558bd;
+  --border: #243044;
+  --success: #10b981;
+  --warning-bg: rgba(234, 179, 8, 0.12);
+  --warning-border: rgba(234, 179, 8, 0.35);
+  --warning-text: #facc15;
+  --info-bg: rgba(16, 185, 129, 0.12);
+  --info-border: rgba(16, 185, 129, 0.35);
+  --info-text: #34d399;
+  --danger: #ef4444;
+  --radius: 12px;
 }
 
-function getGeminiKey() {
-  return localStorage.getItem("BCS_GEMINI_API_KEY") || "";
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
 }
 
-function initUI() {
-  document.getElementById("studyDate").value = state.date;
-  document.getElementById("clientIdInput").value = getClientId();
-  document.getElementById("geminiKeyInput").value = getGeminiKey();
-
-  const grid = document.getElementById("subjectGrid");
-  grid.innerHTML = "";
-  SUBJECTS.forEach((subj) => {
-    const btn = document.createElement("button");
-    btn.className = "subject-btn" + (subj === state.subject ? " active" : "");
-    btn.textContent = subj;
-    btn.onclick = () => {
-      state.subject = subj;
-      initUI();
-      renderCurrentEntry();
-    };
-    grid.appendChild(btn);
-  });
+body {
+  font-family: "Segoe UI", Arial, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  line-height: 1.5;
+  min-height: 100vh;
 }
 
-function getOrCreateEntry() {
-  const dateVal = document.getElementById("studyDate").value || state.date;
-  const topicVal = document.getElementById("topicInput").value.trim();
-  state.date = dateVal;
-  if (topicVal) state.topic = topicVal;
-
-  let entry = state.db.entries.find(
-    (e) => e.subject === state.subject && e.date === state.date
-  );
-  if (!entry) {
-    entry = {
-      id: `${state.subject}__${state.date}`,
-      subject: state.subject,
-      date: state.date,
-      topic: state.topic || "সাধারণ অধ্যায়",
-      sources: [],
-      mcqs: []
-    };
-    state.db.entries.push(entry);
-  } else if (topicVal) {
-    entry.topic = topicVal;
-  }
-  return entry;
+/* Topbar & 3-Line Menu */
+.topbar {
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  padding: 12px 24px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  position: sticky;
+  top: 0;
+  z-index: 30;
 }
 
-function renderCurrentEntry() {
-  const entry = state.db.entries.find(
-    (e) => e.subject === state.subject && e.date === state.date
-  );
-  const listEl = document.getElementById("sourceList");
-  if (!entry || entry.sources.length === 0) {
-    listEl.innerHTML = '<li class="muted">এই সাবজেক্ট ও তারিখে এখনো কোনো সোর্স যুক্ত করা হয়নি।</li>';
-    return;
-  }
-
-  listEl.innerHTML = "";
-  entry.sources.forEach((src) => {
-    const li = document.createElement("li");
-    li.className = "source-item";
-    const linkHtml = src.url
-      ? `<a href="${src.url}" target="_blank" rel="noopener noreferrer">লিংক খুলুন</a>`
-      : `<span>${src.mimeType || "ফাইল"}</span>`;
-    li.innerHTML = `<div><strong>[${src.type}]</strong> ${src.name}</div><div>${linkHtml}</div>`;
-    listEl.appendChild(li);
-  });
+.brand-wrap {
+  display: flex;
+  align-items: center;
+  gap: 12px;
 }
 
-function connectGoogleDrive() {
-  const clientId = getClientId().trim();
-  if (!clientId || clientId.includes("PASTE_YOUR")) {
-    alert("আগে 'API Key সেটআপ'-এ গিয়ে সঠিক Google Client ID বসান।");
-    return;
-  }
-  if (!window.google || !google.accounts || !google.accounts.oauth2) {
-    alert("Google লগইন স্ক্রিপ্ট এখনো লোড হয়নি, কয়েক সেকেন্ড পর আবার চেষ্টা করুন।");
-    return;
-  }
-
-  const tokenClient = google.accounts.oauth2.initTokenClient({
-    client_id: clientId,
-    scope: DRIVE_SCOPE,
-    callback: async (resp) => {
-      if (resp.error) {
-        alert("লগইন সম্পন্ন হয়নি: " + resp.error);
-        return;
-      }
-      state.accessToken = resp.access_token;
-      const badge = document.getElementById("driveStatus");
-      badge.textContent = "Google Drive সংযুক্ত";
-      badge.classList.add("connected");
-      await loadDatabaseFromDrive();
-    }
-  });
-
-  tokenClient.requestAccessToken({ prompt: "consent" });
+.brand h1 {
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: #ffffff;
+  letter-spacing: 0.2px;
 }
 
-async function loadDatabaseFromDrive() {
-  if (!state.accessToken) return;
-  const q = encodeURIComponent(`name='${DRIVE_DATA_FILE}' and trashed=false`);
-  const res = await fetch(`https://www.googleapis.com/drive/v3/files?q=${q}&fields=files(id,name)`, {
-    headers: { Authorization: `Bearer ${state.accessToken}` }
-  });
-  const data = await res.json();
-
-  if (data.files && data.files.length > 0) {
-    state.driveFileId = data.files[0].id;
-    const fileRes = await fetch(`https://www.googleapis.com/drive/v3/files/${state.driveFileId}?alt=media`, {
-      headers: { Authorization: `Bearer ${state.accessToken}` }
-    });
-    const savedDb = await fileRes.json();
-    if (savedDb && Array.isArray(savedDb.entries)) {
-      state.db = savedDb;
-      renderCurrentEntry();
-    }
-  } else {
-    await saveDatabaseToDrive();
-  }
+.menu-wrapper {
+  position: relative;
 }
 
-async function saveDatabaseToDrive() {
-  if (!state.accessToken) return;
-  const metadata = { name: DRIVE_DATA_FILE, mimeType: "application/json" };
-  const bodyContent = JSON.stringify(state.db, null, 2);
-
-  if (!state.driveFileId) {
-    const form = new FormData();
-    form.append("metadata", new Blob([JSON.stringify(metadata)], { type: "application/json" }));
-    form.append("file", new Blob([bodyContent], { type: "application/json" }));
-
-    const createRes = await fetch("https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart&fields=id", {
-      method: "POST",
-      headers: { Authorization: `Bearer ${state.accessToken}` },
-      body: form
-    });
-    const created = await createRes.json();
-    state.driveFileId = created.id;
-  } else {
-    await fetch(`https://www.googleapis.com/upload/drive/v3/files/${state.driveFileId}?uploadType=media`, {
-      method: "PATCH",
-      headers: {
-        Authorization: `Bearer ${state.accessToken}`,
-        "Content-Type": "application/json"
-      },
-      body: bodyContent
-    });
-  }
+.hamburger-btn {
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  color: var(--text);
+  width: 42px;
+  height: 40px;
+  border-radius: 8px;
+  font-size: 1.3rem;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
 
-function fileToBase64(file) {
-  return new Promise((resolve, reject) => {
-    const reader = new FileReader();
-    reader.onload = () => resolve(reader.result.split(",")[1]);
-    reader.onerror = reject;
-    reader.readAsDataURL(file);
-  });
+.hamburger-btn:hover {
+  background: var(--surface-hover);
 }
 
-async function handleAddSource() {
-  const entry = getOrCreateEntry();
-  const fileInput = document.getElementById("fileInput");
-  const linkVal = document.getElementById("linkInput").value.trim();
-
-  if (linkVal) {
-    entry.sources.push({
-      type: "লিংক",
-      name: linkVal,
-      url: linkVal,
-      addedAt: new Date().toISOString()
-    });
-    document.getElementById("linkInput").value = "";
-  }
-
-  for (const file of fileInput.files) {
-    const isSmallTextOrImage = file.type.startsWith("image/") || file.type === "text/plain";
-    const base64Data = isSmallTextOrImage && file.size < 4 * 1024 * 1024
-      ? await fileToBase64(file)
-      : null;
-
-    entry.sources.push({
-      type: file.type.startsWith("image/") ? "ছবি" : (file.type.startsWith("video/") ? "ভিডিও" : "ডকুমেন্ট"),
-      name: file.name,
-      mimeType: file.type || "application/octet-stream",
-      inlineData: base64Data,
-      addedAt: new Date().toISOString()
-    });
-  }
-
-  fileInput.value = "";
-  renderCurrentEntry();
-
-  if (state.accessToken) {
-    await saveDatabaseToDrive();
-    alert("সোর্স সংযুক্ত হয়েছে এবং Google Drive-এ সেভ করা হয়েছে!");
-  } else {
-    alert("সোর্স যুক্ত হয়েছে। স্থায়ীভাবে Google Drive-এ রাখতে 'Google দিয়ে লগইন' করুন।");
-  }
+.menu-dropdown {
+  position: absolute;
+  right: 0;
+  top: 48px;
+  width: 260px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 14px;
+  box-shadow: 0 14px 30px rgba(0, 0, 0, 0.45);
+  display: none;
+  flex-direction: column;
+  gap: 10px;
+  z-index: 50;
 }
 
-async function callGemini(promptParts) {
-  const apiKey = getGeminiKey().trim();
-  if (!apiKey) {
-    alert("আগে 'API Key সেটআপ'-এ গিয়ে Gemini API Key বসান।");
-    return null;
-  }
-
-  const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`;
-  const res = await fetch(endpoint, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({
-      contents: [{ role: "user", parts: promptParts }]
-    })
-  });
-  const data = await res.json();
-  if (data.error) {
-    alert("Gemini API এরর: " + data.error.message);
-    return null;
-  }
-  return data.candidates?.[0]?.content?.parts?.[0]?.text || "";
+.menu-dropdown.open {
+  display: flex;
 }
 
-function collectSourcesByScope(scope) {
-  const currentEntry = getOrCreateEntry();
-  if (scope === "topic") return [currentEntry];
-  if (scope === "subject") return state.db.entries.filter((e) => e.subject === state.subject);
-  return state.db.entries;
+.status-badge {
+  font-size: 0.85rem;
+  padding: 8px 12px;
+  border-radius: 8px;
+  background: var(--surface-2);
+  color: var(--muted);
+  text-align: center;
+  border: 1px solid var(--border);
 }
 
-async function handleGenerateMcq() {
-  const scope = document.getElementById("examScope").value;
-  const count = Number(document.getElementById("questionCount").value);
-  const scopedEntries = collectSourcesByScope(scope);
-
-  const parts = [];
-  const sourceSummaries = [];
-
-  for (const ent of scopedEntries) {
-    for (const s of ent.sources || []) {
-      sourceSummaries.push(`সাবজেক্ট: ${ent.subject}, তারিখ: ${ent.date}, টপিক: ${ent.topic}, সোর্স: ${s.name} (${s.url || s.type})`);
-      if (s.inlineData && s.mimeType && s.mimeType.startsWith("image/")) {
-        parts.push({ inlineData: { mimeType: s.mimeType, data: s.inlineData } });
-      }
-    }
-  }
-
-  if (sourceSummaries.length === 0) {
-    alert("নির্বাচিত অংশে কোনো সোর্স পাওয়া যায়নি। আগে সোর্স যোগ করুন।");
-    return;
-  }
-
-  const promptText = `
-তুমি একজন বিসিএস প্রস্তুতি সহায়ক শিক্ষক। নিচে দেওয়া সোর্সের তথ্য ও সংযুক্ত ছবির ভেতরে যা আছে, শুধুমাত্র সেগুলোর ভিত্তিতে ঠিক ${count}টি বহুনির্বাচনী প্রশ্ন (MCQ) তৈরি করো।
-সোর্সের বাইরে থেকে কোনো নতুন তথ্য বানিয়ে প্রশ্ন করবে না।
-উত্তর অবশ্যই নিচের শুদ্ধ JSON অ্যারে ফরম্যাটে দাও, অতিরিক্ত কোনো কথা বা markdown চিহ্ন ছাড়া:
-[
-  {
-    "question": "প্রশ্ন",
-    "options": ["অপশন ক", "অপশন খ", "অপশন গ", "অপশন ঘ"],
-    "answerIndex": 0,
-    "explanation": "সোর্স অনুযায়ী সংক্ষিপ্ত ব্যাখ্যা",
-    "sourceRef": "কোন সোর্স থেকে নেওয়া"
-  }
-]
-
-সোর্স তালিকা:
-${sourceSummaries.join("\n")}
-`;
-  parts.unshift({ text: promptText });
-
-  document.getElementById("mcqArea").innerHTML = '<p class="muted">AI প্রশ্ন তৈরি করছে, অনুগ্রহ করে অপেক্ষা করুন...</p>';
-  const rawText = await callGemini(parts);
-  if (!rawText) return;
-
-  try {
-    const cleaned = rawText.replace(/```json|```/gi, "").trim();
-    const mcqs = JSON.parse(cleaned);
-    state.activeMcqs = mcqs;
-    const currentEntry = getOrCreateEntry();
-    currentEntry.mcqs.push(...mcqs);
-    if (state.accessToken) await saveDatabaseToDrive();
-    renderMcqs(false);
-  } catch (err) {
-    document.getElementById("mcqArea").innerHTML = `<pre>${rawText}</pre>`;
-  }
+.status-badge.connected {
+  background: rgba(16, 185, 129, 0.14);
+  border-color: rgba(16, 185, 129, 0.4);
+  color: #34d399;
+  font-weight: 600;
 }
 
-function renderMcqs(showResult, userAnswers = {}) {
-  const area = document.getElementById("mcqArea");
-  if (!state.activeMcqs || state.activeMcqs.length === 0) {
-    area.innerHTML = "";
-    return;
-  }
-
-  let html = "";
-  state.activeMcqs.forEach((q, idx) => {
-    const chosen = userAnswers[idx];
-    html += `<div class="mcq-box"><strong>প্রশ্ন ${idx + 1}: ${q.question}</strong>`;
-    (q.options || []).forEach((opt, oIdx) => {
-      const checked = chosen === oIdx ? "checked" : "";
-      html += `
-        <label class="option-label">
-          <input type="radio" name="q_${idx}" value="${oIdx}" ${checked} />
-          ${opt}
-        </label>
-      `;
-    });
-    if (showResult) {
-      const isRight = chosen === q.answerIndex;
-      html += `<div style="margin-top:8px; color:${isRight ? "var(--success)" : "var(--danger)"}; font-weight:600;">
-        সঠিক উত্তর: ${q.options[q.answerIndex]} | সোর্স: ${q.sourceRef || "আপলোডকৃত সোর্স"}
-      </div>
-      <div class="muted">${q.explanation || ""}</div>`;
-    }
-    html += `</div>`;
-  });
-
-  if (!showResult) {
-    html += `<div style="margin-top:12px;"><button id="submitExamBtn" class="btn btn-primary">পরীক্ষা জমা দিন</button></div>`;
-  }
-  area.innerHTML = html;
-
-  const submitBtn = document.getElementById("submitExamBtn");
-  if (submitBtn) submitBtn.onclick = finishExam;
+/* Main Wide Container (slightly narrower than full laptop screen) */
+.container {
+  max-width: 1120px;
+  margin: 26px auto;
+  padding: 0 20px 90px;
 }
 
-function startExam() {
-  if (!state.activeMcqs.length) {
-    alert("আগে MCQ তৈরি করুন।");
-    return;
-  }
-  clearInterval(state.timerInterval);
-  state.secondsLeft = Number(document.getElementById("examMinutes").value) * 60;
-  renderMcqs(false);
-
-  const updateTimer = () => {
-    const mins = Math.floor(state.secondsLeft / 60);
-    const secs = state.secondsLeft % 60;
-    document.getElementById("examTimerBar").textContent =
-      `বাকি সময়: ${String(mins).padStart(2, "0")}:${String(secs).padStart(2, "0")}`;
-    if (state.secondsLeft <= 0) {
-      clearInterval(state.timerInterval);
-      finishExam();
-    }
-    state.secondsLeft -= 1;
-  };
-
-  updateTimer();
-  state.timerInterval = setInterval(updateTimer, 1000);
+/* Buttons */
+.btn {
+  border: 1px solid var(--border);
+  background: var(--surface-2);
+  color: var(--text);
+  padding: 10px 16px;
+  border-radius: 8px;
+  cursor: pointer;
+  font-size: 0.92rem;
+  font-weight: 600;
+  transition: 0.15s ease;
 }
 
-async function finishExam() {
-  clearInterval(state.timerInterval);
-  const answers = {};
-  let correct = 0;
-  let wrong = 0;
-
-  state.activeMcqs.forEach((q, idx) => {
-    const selected = document.querySelector(`input[name="q_${idx}"]:checked`);
-    if (selected) {
-      const val = Number(selected.value);
-      answers[idx] = val;
-      if (val === q.answerIndex) correct += 1;
-      else wrong += 1;
-    }
-  });
-
-  // বিসিএস ০.৫০ নেগেটিভ মার্কিং
-  const score = correct - wrong * 0.5;
-  document.getElementById("examTimerBar").textContent =
-    `পরীক্ষা সম্পন্ন! সঠিক: ${correct}, ভুল: ${wrong}, মোট নম্বর: ${score}`;
-
-  state.db.examResults.push({
-    date: new Date().toISOString(),
-    subject: state.subject,
-    correct,
-    wrong,
-    score
-  });
-  if (state.accessToken) await saveDatabaseToDrive();
-  renderMcqs(true, answers);
+.btn:hover {
+  background: var(--surface-hover);
 }
 
-async function handleChat() {
-  const input = document.getElementById("chatInput");
-  const msg = input.value.trim();
-  if (!msg) return;
-  input.value = "";
+.btn-primary {
+  background: var(--primary);
+  border-color: var(--primary);
+  color: #ffffff;
+}
 
-  const log = document.getElementById("chatLog");
-  log.innerHTML += `<div class="chat-msg user"><strong>তুমি:</strong> ${msg}</div>`;
+.btn-primary:hover {
+  background: var(--primary-hover);
+}
 
-  const entry = getOrCreateEntry();
-  const sourceNames = entry.sources.map((s) => s.name).join(", ") || "কোনো সোর্স নেই";
-  const reply = await callGemini([
-    {
-      text: `বর্তমান সাবজেক্ট: ${state.subject}, তারিখ: ${state.date}, সোর্সসমূহ: ${sourceNames}। সহজ বাংলায় উত্তর দাও:\n${msg}`
-    }
-  ]);
+.btn-full {
+  width: 100%;
+  text-align: center;
+}
 
-  if (reply) {
-    log.innerHTML += `<div class="chat-msg ai"><strong>Gemini:</strong> ${reply}</div>`;
-    log.scrollTop = log.scrollHeight;
+/* Home Subject Grid */
+.subject-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 16px;
+}
+
+.subject-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 22px 20px;
+  cursor: pointer;
+  transition: transform 0.15s ease, border-color 0.15s ease, background 0.15s ease;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.subject-card:hover {
+  transform: translateY(-2px);
+  border-color: var(--primary);
+  background: var(--surface-2);
+}
+
+.subject-icon {
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
+  background: rgba(29, 108, 224, 0.16);
+  color: #60a5fa;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+  font-size: 1.05rem;
+  flex-shrink: 0;
+}
+
+.subject-title {
+  font-size: 1.02rem;
+  font-weight: 600;
+  color: #f8fafc;
+}
+
+/* Subject Workspace Header & 3 Option Tabs */
+.workspace-header {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 18px;
+}
+
+.tab-bar {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+  margin-bottom: 20px;
+  background: var(--surface);
+  padding: 8px;
+  border-radius: 12px;
+  border: 1px solid var(--border);
+}
+
+.tab-btn {
+  padding: 11px 14px;
+  border: none;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--muted);
+  font-size: 0.95rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.tab-btn.active {
+  background: var(--primary);
+  color: #ffffff;
+}
+
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 20px;
+  margin-bottom: 18px;
+}
+
+.card h2, .card h3 {
+  margin-bottom: 14px;
+  color: #ffffff;
+}
+
+.form-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 14px;
+  align-items: center;
+}
+
+input[type="date"],
+input[type="text"],
+input[type="password"],
+input[type="number"],
+input[type="file"],
+select {
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface-2);
+  color: var(--text);
+  font-size: 0.92rem;
+  font-family: inherit;
+}
+
+/* Topic Multi-Select Pills */
+.topic-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+
+.topic-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 12px;
+  border-radius: 20px;
+  border: 1px solid var(--border);
+  background: var(--surface-2);
+  font-size: 0.88rem;
+  cursor: pointer;
+  user-select: none;
+}
+
+.topic-chip input {
+  accent-color: var(--primary);
+}
+
+/* Pic 3 Style: Exam Details Card */
+.exam-overview-header {
+  text-align: center;
+  margin-bottom: 20px;
+}
+
+.exam-overview-header .tag {
+  font-size: 0.78rem;
+  letter-spacing: 1.5px;
+  color: #60a5fa;
+  font-weight: 700;
+  text-transform: uppercase;
+}
+
+.exam-overview-header h2 {
+  font-size: 1.55rem;
+  margin-top: 4px;
+}
+
+.details-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+  margin-bottom: 20px;
+}
+
+@media (max-width: 760px) {
+  .details-grid {
+    grid-template-columns: 1fr;
   }
 }
 
-document.getElementById("loginBtn").onclick = connectGoogleDrive;
-document.getElementById("syncDriveBtn").onclick = loadDatabaseFromDrive;
-document.getElementById("settingsBtn").onclick = () => {
-  const panel = document.getElementById("settingsPanel");
-  panel.style.display = panel.style.display === "none" ? "block" : "none";
-};
-document.getElementById("saveKeysBtn").onclick = () => {
-  localStorage.setItem("BCS_GOOGLE_CLIENT_ID", document.getElementById("clientIdInput").value.trim());
-  localStorage.setItem("BCS_GEMINI_API_KEY", document.getElementById("geminiKeyInput").value.trim());
-  alert("চাবি দুটো সেভ হয়েছে!");
-  document.getElementById("settingsPanel").style.display = "none";
-};
-document.getElementById("addSourceBtn").onclick = handleAddSource;
-document.getElementById("generateMcqBtn").onclick = handleGenerateMcq;
-document.getElementById("startExamBtn").onclick = startExam;
-document.getElementById("sendChatBtn").onclick = handleChat;
+.detail-box {
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 18px;
+}
 
-initUI();
-renderCurrentEntry();
+.detail-row {
+  display: flex;
+  justify-content: space-between;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--border);
+  font-size: 0.92rem;
+}
+
+.detail-row:last-child {
+  border-bottom: none;
+}
+
+.action-row-3 {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+}
+
+@media (max-width: 650px) {
+  .action-row-3 {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Pic 4 Style: Live Exam Arena */
+.exam-topbar {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 14px 18px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 14px;
+}
+
+.timer-pill {
+  background: rgba(29, 108, 224, 0.18);
+  border: 1px solid #3b82f6;
+  color: #93c5fd;
+  padding: 6px 14px;
+  border-radius: 20px;
+  font-weight: 700;
+  font-size: 0.95rem;
+}
+
+.notice-banner {
+  padding: 11px 16px;
+  border-radius: 8px;
+  font-size: 0.9rem;
+  margin-bottom: 10px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.notice-warning {
+  background: var(--warning-bg);
+  border: 1px solid var(--warning-border);
+  color: var(--warning-text);
+}
+
+.notice-info {
+  background: var(--info-bg);
+  border: 1px solid var(--info-border);
+  color: var(--info-text);
+}
+
+.q-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 18px;
+  margin-bottom: 14px;
+  transition: border-color 0.15s ease, background 0.15s ease;
+}
+
+.q-card.flagged {
+  border-color: var(--success);
+  background: rgba(16, 185, 129, 0.08);
+}
+
+.q-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+
+.q-num {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: var(--primary);
+  color: #fff;
+  font-size: 0.85rem;
+  font-weight: 700;
+  margin-right: 10px;
+  flex-shrink: 0;
+}
+
+.q-title {
+  font-size: 1.02rem;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+}
+
+.flag-btn {
+  background: transparent;
+  border: 1px solid var(--border);
+  color: var(--muted);
+  padding: 4px 10px;
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: 0.82rem;
+}
+
+.q-card.flagged .flag-btn {
+  border-color: var(--success);
+  color: var(--success);
+}
+
+.opt-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 14px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface-2);
+  margin-bottom: 9px;
+  cursor: pointer;
+  transition: 0.15s ease;
+}
+
+.opt-item:hover {
+  border-color: #475569;
+  background: var(--surface-hover);
+}
+
+.opt-item.selected {
+  border-color: var(--primary);
+  background: rgba(29, 108, 224, 0.18);
+}
+
+.opt-item.correct {
+  border-color: var(--success);
+  background: rgba(16, 185, 129, 0.18);
+}
+
+.opt-item.wrong {
+  border-color: var(--danger);
+  background: rgba(239, 68, 68, 0.18);
+}
+
+.opt-letter {
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  border: 1px solid var(--border);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: var(--muted);
+  flex-shrink: 0;
+}
+
+.opt-item.selected .opt-letter {
+  background: var(--primary);
+  border-color: var(--primary);
+  color: #fff;
+}
+
+.explanation-box {
+  margin-top: 12px;
+  padding: 12px;
+  border-radius: 8px;
+  background: var(--surface-2);
+  border-left: 3px solid #60a5fa;
+  font-size: 0.9rem;
+  color: #cbd5e1;
+}
+
+/* Sticky Bottom Submit Bar (Pic 4) */
+.exam-footer {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  background: var(--surface);
+  border-top: 1px solid var(--border);
+  padding: 12px 24px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  z-index: 40;
+}
+
+.source-list {
+  list-style: none;
+  margin-top: 12px;
+}
+
+.source-item {
+  border: 1px solid var(--border);
+  background: var(--surface-2);
+  border-radius: 8px;
+  padding: 10px 14px;
+  margin-bottom: 8px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  font-size: 0.9rem;
+}
+
+.source-item a {
+  color: #60a5fa;
+  text-decoration: none;
+}
+
+.muted {
+  color: var(--muted);
+  font-size: 0.88rem;
+}
+
+/* Modal for API Key Setup */
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.65);
+  display: none;
+  align-items: center;
+  justify-content: center;
+  z-index: 60;
+  padding: 16px;
+}
+
+.modal-backdrop.open {
+  display: flex;
+}
+
+.modal-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 22px;
+  width: 100%;
+  max-width: 480px;
+}

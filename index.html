@@ -3,96 +3,212 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>BCS Study Hub — Drive Sync & AI Exam</title>
+  <title>BCS Study Hub</title>
   <link rel="stylesheet" href="style.css" />
   <script src="https://accounts.google.com/gsi/client" async defer></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
 </head>
 <body>
   <header class="topbar">
-    <div class="brand">
-      <h1>BCS Study Hub</h1>
-      <p>সোর্স-ভিত্তিক MCQ, টাইমার এক্সাম ও Google Drive ব্যাকআপ</p>
+    <div class="brand-wrap">
+      <button id="backHomeBtn" class="btn" style="display: none;">← সব সাবজেক্ট</button>
+      <div class="brand">
+        <h1>BCS Study Hub</h1>
+      </div>
     </div>
-    <div class="auth-controls">
-      <span id="driveStatus" class="status-badge">Drive সংযুক্ত নয়</span>
-      <button id="loginBtn" class="btn btn-primary">Google দিয়ে লগইন</button>
-      <button id="settingsBtn" class="btn">API Key সেটআপ</button>
+
+    <div class="menu-wrapper">
+      <button id="menuToggleBtn" class="hamburger-btn" aria-label="Menu">☰</button>
+      <div id="menuDropdown" class="menu-dropdown">
+        <div id="driveStatus" class="status-badge">Drive সংযুক্ত নয়</div>
+        <button id="loginBtn" class="btn btn-primary btn-full">Google দিয়ে লগইন</button>
+        <button id="openSettingsBtn" class="btn btn-full">API Key সেটআপ</button>
+        <button id="syncDriveBtn" class="btn btn-full">Drive থেকে ডাটা রিফ্রেশ</button>
+      </div>
     </div>
   </header>
 
-  <section id="settingsPanel" class="card" style="max-width: 1200px; margin: 16px auto; display: none;">
-    <h2>চাবি সেটআপ (শুধু নিজের ব্রাউজারে সেভ থাকবে)</h2>
-    <div class="form-row">
-      <input id="clientIdInput" type="text" placeholder="Google OAuth Client ID (...apps.googleusercontent.com)" style="flex: 1; min-width: 260px;" />
-      <input id="geminiKeyInput" type="password" placeholder="Gemini API Key" style="flex: 1; min-width: 220px;" />
-      <button id="saveKeysBtn" class="btn btn-primary">সেভ করুন</button>
+  <!-- API Key Setup Modal -->
+  <div id="settingsModal" class="modal-backdrop">
+    <div class="modal-card">
+      <h3>API Key ও Client ID সেটআপ</h3>
+      <div style="display: flex; flex-direction: column; gap: 10px; margin: 14px 0;">
+        <label class="muted">Google OAuth Client ID</label>
+        <input id="clientIdInput" type="text" placeholder="...apps.googleusercontent.com" />
+        <label class="muted">Gemini API Key (AIzaSy...)</label>
+        <input id="geminiKeyInput" type="password" placeholder="AIzaSy..." />
+      </div>
+      <div style="display: flex; gap: 10px; justify-content: flex-end;">
+        <button id="closeSettingsBtn" class="btn">বন্ধ করুন</button>
+        <button id="saveKeysBtn" class="btn btn-primary">সেভ করুন</button>
+      </div>
     </div>
-    <p class="muted">নোট: লগইন করলে আপনার Google Drive-এ <b>BCS_Study_Hub_Data</b> নামে ফোল্ডার তৈরি হয়ে সব তথ্য ও প্রশ্ন সেভ হবে।</p>
-  </section>
+  </div>
 
   <main class="container">
-    <div>
-      <section class="card">
-        <h2>১. সাবজেক্ট ও তারিখ নির্বাচন</h2>
-        <div id="subjectGrid" class="subject-grid"></div>
-        <div class="form-row">
-          <label for="studyDate">তারিখ:</label>
-          <input id="studyDate" type="date" />
-          <input id="topicInput" type="text" placeholder="টপিকের নাম (যেমন: চর্যাপদ / Tense)" style="flex: 1; min-width: 180px;" />
-          <button id="syncDriveBtn" class="btn">Drive থেকে লোড করুন</button>
-        </div>
-      </section>
+    <!-- Home View: Only Subject Cards -->
+    <section id="homeView">
+      <div id="subjectGrid" class="subject-grid"></div>
+    </section>
 
-      <section class="card">
-        <h2>২. সোর্স যোগ করুন (ছবি, PDF, DOCX, ভিডিও বা YouTube/Facebook লিংক)</h2>
-        <div class="form-row">
-          <input id="fileInput" type="file" multiple accept="image/*,.pdf,.doc,.docx,video/*,.txt" />
-          <input id="linkInput" type="text" placeholder="YouTube বা Facebook লিংক পেস্ট করুন" style="flex: 1; min-width: 220px;" />
-          <button id="addSourceBtn" class="btn btn-primary">সোর্স যুক্ত ও Drive-এ সেভ করুন</button>
-        </div>
-        <ul id="sourceList" class="source-list">
-          <li class="muted">এখনো কোনো সোর্স যুক্ত করা হয়নি।</li>
-        </ul>
-      </section>
+    <!-- Subject Workspace View -->
+    <section id="subjectView" style="display: none;">
+      <div class="workspace-header">
+        <h2 id="activeSubjectTitle">সাবজেক্টের নাম</h2>
+      </div>
 
-      <section class="card">
-        <h2>৩. সোর্স থেকে MCQ তৈরি ও লাইভ এক্সাম</h2>
-        <div class="form-row">
-          <select id="examScope">
-            <option value="topic">নির্বাচিত তারিখ/টপিকের সোর্স থেকে</option>
-            <option value="subject">পুরো সাবজেক্টের সোর্স/প্রশ্নব্যাংক থেকে</option>
-            <option value="all">সব সাবজেক্ট মিলিয়ে</option>
-          </select>
-          <select id="questionCount">
-            <option value="5">৫টি MCQ</option>
-            <option value="10" selected>১০টি MCQ</option>
-            <option value="20">২০টি MCQ</option>
-          </select>
-          <select id="examMinutes">
-            <option value="5">৫ মিনিট টাইমার</option>
-            <option value="10" selected>১০ মিনিট টাইমার</option>
-            <option value="20">২০ মিনিট টাইমার</option>
-          </select>
-          <button id="generateMcqBtn" class="btn btn-primary">AI দিয়ে MCQ বানান</button>
-          <button id="startExamBtn" class="btn">এক্সাম শুরু করুন</button>
-        </div>
-        <div id="examTimerBar" class="muted">টাইমার: প্রস্তুত</div>
-        <div id="mcqArea"></div>
-      </section>
-    </div>
+      <!-- 3 Options inside each subject -->
+      <div class="tab-bar">
+        <button class="tab-btn active" data-tab="exam">Exam</button>
+        <button class="tab-btn" data-tab="upload">Source Upload</button>
+        <button class="tab-btn" data-tab="links">Facebook / YouTube Link</button>
+      </div>
 
-    <aside>
-      <section class="card">
-        <h2>Gemini AI টিউটর</h2>
-        <div id="chatLog" class="chat-log">
-          <div class="chat-msg ai">হ্যালো! তোর নির্বাচিত সাবজেক্ট ও সোর্স নিয়ে কোনো প্রশ্ন থাকলে এখানে জিজ্ঞেস কর।</div>
+      <!-- TAB 1: EXAM -->
+      <div id="tab-exam">
+        <!-- Exam Configuration & Pic 3 Style Overview -->
+        <div id="examSetupBox" class="card">
+          <h3>টপিক, প্রশ্ন সংখ্যা ও সময় নির্বাচন</h3>
+          <p class="muted" style="margin-bottom: 8px;">কোন কোন টপিকের ওপর পরীক্ষা দিতে চাও তা সিলেক্ট করো:</p>
+          <div id="topicCheckboxes" class="topic-chips"></div>
+
+          <div class="form-row">
+            <div>
+              <label class="muted">কয়টি MCQ:</label><br />
+              <select id="questionCount">
+                <option value="5">৫টি MCQ</option>
+                <option value="10" selected>১০টি MCQ</option>
+                <option value="20">২০টি MCQ</option>
+                <option value="30">৩০টি MCQ</option>
+                <option value="50">৫০টি MCQ</option>
+              </select>
+            </div>
+            <div>
+              <label class="muted">সময় (মিনিট):</label><br />
+              <input id="examMinutes" type="number" min="1" max="180" value="10" style="width: 110px;" />
+            </div>
+            <div style="align-self: flex-end;">
+              <button id="generateExamBtn" class="btn btn-primary">সোর্স থেকে প্রশ্ন তৈরি করুন</button>
+            </div>
+          </div>
+
+          <div id="examLoadingMsg" class="muted" style="margin-bottom: 12px;"></div>
+
+          <!-- Pic 3 Style Exam Details Card -->
+          <div id="examDetailsCard" style="display: none; margin-top: 18px;">
+            <div class="exam-overview-header">
+              <div class="tag">EXAM</div>
+              <h2 id="overviewExamName">BCS Practice Exam</h2>
+            </div>
+
+            <div class="details-grid">
+              <div class="detail-box">
+                <h3 style="font-size: 1rem;">Exam Details</h3>
+                <div class="detail-row">
+                  <span class="muted">Topics:</span>
+                  <strong id="overviewTopics">-</strong>
+                </div>
+                <div class="detail-row">
+                  <span class="muted">Total Marks:</span>
+                  <strong id="overviewMarks">10</strong>
+                </div>
+                <div class="detail-row">
+                  <span class="muted">Duration:</span>
+                  <strong id="overviewDuration">10 min</strong>
+                </div>
+                <div class="detail-row">
+                  <span class="muted">Negative Marking:</span>
+                  <strong>0.50 per wrong</strong>
+                </div>
+              </div>
+
+              <div class="detail-box">
+                <h3 style="font-size: 1rem;">Practice & Exam Guide</h3>
+                <div class="detail-row">
+                  <span class="muted">Practice Mode:</span>
+                  <strong>প্রতিটি প্রশ্নের নিচে উত্তর ও ব্যাখ্যা</strong>
+                </div>
+                <div class="detail-row">
+                  <span class="muted">Live Exam:</span>
+                  <strong>টাইমারসহ A/B/C/D পরীক্ষা</strong>
+                </div>
+                <div class="detail-row">
+                  <span class="muted">Saved Bank:</span>
+                  <strong id="savedBankCount">০টি প্রশ্ন সংরক্ষিত</strong>
+                </div>
+              </div>
+            </div>
+
+            <div class="action-row-3">
+              <button id="startLiveExamBtn" class="btn btn-primary">Start Exam</button>
+              <button id="startPracticeBtn" class="btn">Practice (ব্যাখ্যাসহ)</button>
+              <button id="showAnswersBtn" class="btn">Show Answers</button>
+            </div>
+          </div>
         </div>
-        <div class="form-row" style="margin-bottom: 0;">
-          <input id="chatInput" type="text" placeholder="টপিক বা প্রশ্ন নিয়ে লিখুন..." style="flex: 1;" />
-          <button id="sendChatBtn" class="btn btn-primary">পাঠান</button>
+
+        <!-- Pic 4 Style Live Exam / Practice Arena -->
+        <div id="examArenaBox" style="display: none;">
+          <div class="exam-topbar">
+            <div>
+              <div style="font-size: 0.78rem; color: #60a5fa; font-weight: 700;" id="arenaModeTag">PRACTICE EXAM</div>
+              <strong id="arenaTitle">Exam</strong>
+            </div>
+            <div style="display: flex; align-items: center; gap: 12px;">
+              <span id="arenaTimer" class="timer-pill">10:00</span>
+              <button id="exitArenaBtn" class="btn">← ফিরে যান</button>
+            </div>
+          </div>
+
+          <div class="notice-banner notice-warning">
+            <span>প্রতি প্রশ্নের মান <strong>1</strong> ও ভুল উত্তরের জন্য <strong>0.5</strong> কাটা যাবে।</span>
+          </div>
+          <div class="notice-banner notice-info">
+            <span>পরে ফিরে আসতে চাইলে প্রশ্নের ডানপাশে <strong>Flag</strong> চাপুন—প্রশ্নটি সবুজ হয়ে যাবে।</span>
+          </div>
+
+          <div id="questionsContainer"></div>
+
+          <div id="examFooterBar" class="exam-footer">
+            <div>
+              <strong id="answeredCounter">0 of 10 answered</strong>
+              <div class="muted" id="leftCounter">10 left</div>
+            </div>
+            <button id="submitExamBtn" class="btn btn-primary">Submit Exam</button>
+          </div>
         </div>
-      </section>
-    </aside>
+      </div>
+
+      <!-- TAB 2: SOURCE UPLOAD -->
+      <div id="tab-upload" style="display: none;">
+        <div class="card">
+          <h3>Source Upload (ছবি, PDF, DOCX বা নোট)</h3>
+          <div class="form-row">
+            <input id="uploadDate" type="date" />
+            <input id="uploadTopic" type="text" placeholder="টপিকের নাম (যেমন: চর্যাপদ / Tense)" style="flex: 1; min-width: 200px;" />
+          </div>
+          <div class="form-row">
+            <input id="fileInput" type="file" multiple accept="image/*,.pdf,.doc,.docx,.txt" />
+            <button id="uploadSourceBtn" class="btn btn-primary">সোর্স আপলোড ও Drive-এ সেভ</button>
+          </div>
+          <ul id="uploadedSourceList" class="source-list"></ul>
+        </div>
+      </div>
+
+      <!-- TAB 3: FACEBOOK / YOUTUBE LINK -->
+      <div id="tab-links" style="display: none;">
+        <div class="card">
+          <h3>Facebook বা YouTube লিংক সেভ করুন</h3>
+          <div class="form-row">
+            <input id="linkDate" type="date" />
+            <input id="linkTopic" type="text" placeholder="টপিকের নাম" style="min-width: 180px;" />
+            <input id="socialLinkInput" type="text" placeholder="Facebook বা YouTube লিংক পেস্ট করুন..." style="flex: 1; min-width: 240px;" />
+            <button id="saveLinkBtn" class="btn btn-primary">লিংক সেভ করুন</button>
+          </div>
+          <ul id="savedLinkList" class="source-list"></ul>
+        </div>
+      </div>
+    </section>
   </main>
 
   <script src="app.js"></script>

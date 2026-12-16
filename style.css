@@ -1,234 +1,756 @@
-:root {
-  --bg: #f4f6fb;
-  --surface: #ffffff;
-  --text: #18202c;
-  --muted: #5b677a;
-  --primary: #0f62fe;
-  --primary-dark: #0043ce;
-  --border: #dde3ee;
-  --success: #198754;
-  --danger: #dc3545;
-  --radius: 12px;
+const SUBJECTS = [
+  "বাংলা ভাষা ও সাহিত্য",
+  "ইংরেজি ভাষা ও সাহিত্য",
+  "বাংলাদেশ বিষয়াবলি",
+  "আন্তর্জাতিক বিষয়াবলি",
+  "গাণিতিক যুক্তি",
+  "সাধারণ বিজ্ঞান",
+  "কম্পিউটার ও তথ্যপ্রযুক্তি",
+  "মানসিক দক্ষতা",
+  "নৈতিকতা, মূল্যবোধ ও সুশাসন",
+  "ভূগোল, পরিবেশ ও দুর্যোগ ব্যবস্থাপনা"
+];
+
+const DEFAULT_CLIENT_ID = "973564775335-0qo8atg6tiiboum7pb15udocv59e4ns8.apps.googleusercontent.com";
+const DRIVE_SCOPE = "https://www.googleapis.com/auth/drive.file";
+const DRIVE_DATA_FILE = "bcs_study_hub_db.json";
+const LOCAL_DB_CACHE = "BCS_STUDY_HUB_DB_CACHE";
+const TOKEN_CACHE_KEY = "BCS_GOOGLE_TOKEN_OBJ";
+
+if (window.pdfjsLib) {
+  pdfjsLib.GlobalWorkerOptions.workerSrc =
+    "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
 }
 
-* {
-  box-sizing: border-box;
-  margin: 0;
-  padding: 0;
+const state = {
+  subject: null,
+  activeTab: "exam",
+  accessToken: null,
+  tokenClient: null,
+  driveFileId: null,
+  db: {
+    entries: [], // { id, subject, date, topic, sources: [], links: [], mcqs: [] }
+    examResults: []
+  },
+  activeMcqs: [],
+  userAnswers: {},
+  flagged: {},
+  arenaMode: "exam", // "exam" | "practice" | "answers"
+  timerInterval: null,
+  secondsLeft: 0
+};
+
+function getClientId() {
+  return localStorage.getItem("BCS_GOOGLE_CLIENT_ID") || DEFAULT_CLIENT_ID;
 }
 
-body {
-  font-family: "Segoe UI", Arial, sans-serif;
-  background: var(--bg);
-  color: var(--text);
-  line-height: 1.5;
+function getGeminiKey() {
+  return localStorage.getItem("BCS_GEMINI_API_KEY") || "";
 }
 
-.topbar {
-  background: var(--surface);
-  border-bottom: 1px solid var(--border);
-  padding: 14px 20px;
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  align-items: center;
-  gap: 12px;
-  position: sticky;
-  top: 0;
-  z-index: 10;
-}
-
-.brand h1 {
-  font-size: 1.2rem;
-  color: var(--primary);
-}
-
-.brand p {
-  font-size: 0.85rem;
-  color: var(--muted);
-}
-
-.auth-controls {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  flex-wrap: wrap;
-}
-
-.status-badge {
-  font-size: 0.85rem;
-  padding: 6px 12px;
-  border-radius: 20px;
-  background: #eef2f7;
-  color: var(--muted);
-}
-
-.status-badge.connected {
-  background: #e6f4ea;
-  color: var(--success);
-  font-weight: 600;
-}
-
-.btn {
-  border: 1px solid var(--border);
-  background: var(--surface);
-  color: var(--text);
-  padding: 8px 14px;
-  border-radius: 8px;
-  cursor: pointer;
-  font-size: 0.9rem;
-  font-weight: 600;
-}
-
-.btn:hover {
-  background: #f0f3f8;
-}
-
-.btn-primary {
-  background: var(--primary);
-  border-color: var(--primary);
-  color: #fff;
-}
-
-.btn-primary:hover {
-  background: var(--primary-dark);
-}
-
-.container {
-  max-width: 1200px;
-  margin: 20px auto;
-  padding: 0 16px;
-  display: grid;
-  grid-template-columns: 2fr 1fr;
-  gap: 20px;
-}
-
-@media (max-width: 900px) {
-  .container {
-    grid-template-columns: 1fr;
+function saveLocalCache() {
+  try {
+    localStorage.setItem(LOCAL_DB_CACHE, JSON.stringify(state.db));
+  } catch (e) {
+    console.warn("Local cache size limit reached:", e);
   }
 }
 
-.card {
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  padding: 18px;
-  margin-bottom: 18px;
+function loadLocalCache() {
+  try {
+    const raw = localStorage.getItem(LOCAL_DB_CACHE);
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      if (parsed && Array.isArray(parsed.entries)) {
+        state.db = parsed;
+      }
+    }
+  } catch (e) {
+    console.warn("Cache parse failed:", e);
+  }
 }
 
-.card h2 {
-  font-size: 1.05rem;
-  margin-bottom: 12px;
+function updateDriveBadge(connected) {
+  const badge = document.getElementById("driveStatus");
+  if (connected) {
+    badge.textContent = "Google Drive সংযুক্ত";
+    badge.classList.add("connected");
+  } else {
+    badge.textContent = "Drive সংযুক্ত নয়";
+    badge.classList.remove("connected");
+  }
 }
 
-.subject-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
-  gap: 10px;
-  margin-bottom: 14px;
+// Persistent Session + Silent Auto-Refresh so login doesn't drop unexpectedly
+function initGoogleAuth(silent = false) {
+  const clientId = getClientId().trim();
+  if (!clientId || !window.google || !google.accounts || !google.accounts.oauth2) return;
+
+  if (!state.tokenClient) {
+    state.tokenClient = google.accounts.oauth2.initTokenClient({
+      client_id: clientId,
+      scope: DRIVE_SCOPE,
+      callback: async (resp) => {
+        if (resp.error) {
+          if (!silent) alert("লগইন সম্পন্ন হয়নি: " + resp.error);
+          return;
+        }
+        state.accessToken = resp.access_token;
+        const expiresAt = Date.now() + ((Number(resp.expires_in) || 3500) - 120) * 1000;
+        localStorage.setItem(
+          TOKEN_CACHE_KEY,
+          JSON.stringify({ accessToken: resp.access_token, expiresAt })
+        );
+        updateDriveBadge(true);
+        await loadDatabaseFromDrive();
+      }
+    });
+  }
+
+  state.tokenClient.requestAccessToken({ prompt: silent ? "" : "consent" });
 }
 
-.subject-btn {
-  padding: 10px;
-  border: 1px solid var(--border);
-  border-radius: 8px;
-  background: #fafbfe;
-  cursor: pointer;
-  text-align: left;
-  font-size: 0.9rem;
-  font-weight: 600;
+function restoreSessionOnLoad() {
+  loadLocalCache();
+  const savedTokRaw = localStorage.getItem(TOKEN_CACHE_KEY);
+  if (savedTokRaw) {
+    try {
+      const tok = JSON.parse(savedTokRaw);
+      if (tok.accessToken && tok.expiresAt > Date.now()) {
+        state.accessToken = tok.accessToken;
+        updateDriveBadge(true);
+        loadDatabaseFromDrive();
+        return;
+      }
+    } catch (_) {}
+  }
+  // Try silent token refresh when Google script loads
+  setTimeout(() => {
+    if (!state.accessToken && localStorage.getItem(TOKEN_CACHE_KEY)) {
+      initGoogleAuth(true);
+    }
+  }, 1500);
 }
 
-.subject-btn.active {
-  border-color: var(--primary);
-  background: #eaf1ff;
-  color: var(--primary-dark);
+// Auto-refresh token every 45 minutes if user stays on page
+setInterval(() => {
+  if (state.accessToken) {
+    initGoogleAuth(true);
+  }
+}, 45 * 60 * 1000);
+
+async function loadDatabaseFromDrive() {
+  if (!state.accessToken) return;
+  try {
+    const q = encodeURIComponent(`name='${DRIVE_DATA_FILE}' and trashed=false`);
+    const res = await fetch(`https://www.googleapis.com/drive/v3/files?q=${q}&fields=files(id,name)`, {
+      headers: { Authorization: `Bearer ${state.accessToken}` }
+    });
+    if (res.status === 401) {
+      state.accessToken = null;
+      updateDriveBadge(false);
+      initGoogleAuth(true);
+      return;
+    }
+    const data = await res.json();
+    if (data.files && data.files.length > 0) {
+      state.driveFileId = data.files[0].id;
+      const fileRes = await fetch(
+        `https://www.googleapis.com/drive/v3/files/${state.driveFileId}?alt=media`,
+        { headers: { Authorization: `Bearer ${state.accessToken}` } }
+      );
+      const savedDb = await fileRes.json();
+      if (savedDb && Array.isArray(savedDb.entries)) {
+        state.db = savedDb;
+        saveLocalCache();
+        if (state.subject) renderSubjectWorkspace();
+      }
+    } else {
+      await saveDatabaseToDrive();
+    }
+  } catch (err) {
+    console.error("Drive load error:", err);
+  }
 }
 
-.form-row {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 10px;
-  margin-bottom: 12px;
+async function saveDatabaseToDrive() {
+  saveLocalCache();
+  if (!state.accessToken) return;
+  const metadata = { name: DRIVE_DATA_FILE, mimeType: "application/json" };
+  const bodyContent = JSON.stringify(state.db, null, 2);
+
+  if (!state.driveFileId) {
+    const form = new FormData();
+    form.append("metadata", new Blob([JSON.stringify(metadata)], { type: "application/json" }));
+    form.append("file", new Blob([bodyContent], { type: "application/json" }));
+
+    const createRes = await fetch(
+      "https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart&fields=id",
+      {
+        method: "POST",
+        headers: { Authorization: `Bearer ${state.accessToken}` },
+        body: form
+      }
+    );
+    const created = await createRes.json();
+    state.driveFileId = created.id;
+  } else {
+    await fetch(
+      `https://www.googleapis.com/upload/drive/v3/files/${state.driveFileId}?uploadType=media`,
+      {
+        method: "PATCH",
+        headers: {
+          Authorization: `Bearer ${state.accessToken}`,
+          "Content-Type": "application/json"
+        },
+        body: bodyContent
+      }
+    );
+  }
 }
 
-input[type="date"],
-input[type="text"],
-input[type="password"],
-input[type="file"],
-textarea,
-select {
-  padding: 8px 10px;
-  border: 1px solid var(--border);
-  border-radius: 8px;
-  font-size: 0.9rem;
-  font-family: inherit;
+// Render Home Screen (Subjects Only)
+function renderHomeSubjects() {
+  const grid = document.getElementById("subjectGrid");
+  grid.innerHTML = "";
+  SUBJECTS.forEach((subj, idx) => {
+    const card = document.createElement("div");
+    card.className = "subject-card";
+    card.innerHTML = `
+      <div class="subject-icon">${idx + 1}</div>
+      <div class="subject-title">${subj}</div>
+    `;
+    card.onclick = () => openSubject(subj);
+    grid.appendChild(card);
+  });
 }
 
-.source-list {
-  list-style: none;
-  margin-top: 10px;
+function openSubject(subj) {
+  state.subject = subj;
+  document.getElementById("homeView").style.display = "none";
+  document.getElementById("subjectView").style.display = "block";
+  document.getElementById("backHomeBtn").style.display = "inline-block";
+  document.getElementById("activeSubjectTitle").textContent = subj;
+
+  const today = new Date().toISOString().split("T")[0];
+  document.getElementById("uploadDate").value = today;
+  document.getElementById("linkDate").value = today;
+
+  switchTab("exam");
+  renderSubjectWorkspace();
 }
 
-.source-item {
-  border: 1px solid var(--border);
-  border-radius: 8px;
-  padding: 10px;
-  margin-bottom: 8px;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 10px;
-  font-size: 0.9rem;
+function goHome() {
+  clearInterval(state.timerInterval);
+  state.subject = null;
+  document.getElementById("subjectView").style.display = "none";
+  document.getElementById("homeView").style.display = "block";
+  document.getElementById("backHomeBtn").style.display = "none";
 }
 
-.mcq-box {
-  border: 1px solid var(--border);
-  border-radius: 10px;
-  padding: 14px;
-  margin-top: 12px;
-  background: #fcfdff;
+function switchTab(tabName) {
+  state.activeTab = tabName;
+  document.querySelectorAll(".tab-btn").forEach((btn) => {
+    btn.classList.toggle("active", btn.dataset.tab === tabName);
+  });
+  document.getElementById("tab-exam").style.display = tabName === "exam" ? "block" : "none";
+  document.getElementById("tab-upload").style.display = tabName === "upload" ? "block" : "none";
+  document.getElementById("tab-links").style.display = tabName === "links" ? "block" : "none";
 }
 
-.option-label {
-  display: block;
-  padding: 6px 8px;
-  margin: 4px 0;
-  border-radius: 6px;
-  cursor: pointer;
+function getSubjectEntries() {
+  return state.db.entries.filter((e) => e.subject === state.subject);
 }
 
-.option-label:hover {
-  background: #f0f4fa;
+function getOrCreateEntry(dateVal, topicVal) {
+  const cleanDate = dateVal || new Date().toISOString().split("T")[0];
+  const cleanTopic = (topicVal || "").trim() || "সাধারণ টপিক";
+  let entry = state.db.entries.find(
+    (e) => e.subject === state.subject && e.date === cleanDate && e.topic === cleanTopic
+  );
+  if (!entry) {
+    entry = {
+      id: `${state.subject}__${cleanDate}__${cleanTopic}`,
+      subject: state.subject,
+      date: cleanDate,
+      topic: cleanTopic,
+      sources: [],
+      links: [],
+      mcqs: []
+    };
+    state.db.entries.push(entry);
+  }
+  return entry;
 }
 
-.chat-log {
-  height: 280px;
-  overflow-y: auto;
-  border: 1px solid var(--border);
-  border-radius: 8px;
-  padding: 10px;
-  background: #f9fbff;
-  margin-bottom: 10px;
-  font-size: 0.9rem;
+function renderSubjectWorkspace() {
+  const entries = getSubjectEntries();
+
+  // 1. Render Topic Multi-Select Checkboxes in Exam Tab
+  const topicBox = document.getElementById("topicCheckboxes");
+  const uniqueTopics = [...new Set(entries.map((e) => e.topic))];
+  if (uniqueTopics.length === 0) {
+    topicBox.innerHTML =
+      '<span class="muted">এই সাবজেক্টে এখনো কোনো টপিক/সোর্স আপলোড করা হয়নি। আগে "Source Upload" বা "Facebook / YouTube Link" থেকে সোর্স যোগ করুন।</span>';
+  } else {
+    topicBox.innerHTML = "";
+    uniqueTopics.forEach((tp) => {
+      const label = document.createElement("label");
+      label.className = "topic-chip";
+      label.innerHTML = `<input type="checkbox" value="${tp}" checked /> <span>${tp}</span>`;
+      topicBox.appendChild(label);
+    });
+  }
+
+  // Count saved MCQs for this subject
+  const totalSavedMcqs = entries.reduce((acc, e) => acc + (e.mcqs ? e.mcqs.length : 0), 0);
+  document.getElementById("savedBankCount").textContent = `${totalSavedMcqs}টি প্রশ্ন সংরক্ষিত`;
+
+  // 2. Render Uploaded Sources List
+  const srcList = document.getElementById("uploadedSourceList");
+  const allSources = entries.flatMap((e) =>
+    (e.sources || []).map((s) => ({ ...s, topic: e.topic, date: e.date }))
+  );
+  if (allSources.length === 0) {
+    srcList.innerHTML = '<li class="muted">এখনো কোনো ফাইল/সোর্স আপলোড করা হয়নি।</li>';
+  } else {
+    srcList.innerHTML = allSources
+      .map(
+        (s) =>
+          `<li class="source-item"><div><strong>[${s.topic}]</strong> ${s.name}</div><span class="muted">${s.date}</span></li>`
+      )
+      .join("");
+  }
+
+  // 3. Render Saved Links List
+  const linkList = document.getElementById("savedLinkList");
+  const allLinks = entries.flatMap((e) =>
+    (e.links || []).map((l) => ({ ...l, topic: e.topic, date: e.date }))
+  );
+  if (allLinks.length === 0) {
+    linkList.innerHTML = '<li class="muted">এখনো কোনো Facebook বা YouTube লিংক সেভ করা হয়নি।</li>';
+  } else {
+    linkList.innerHTML = allLinks
+      .map(
+        (l) =>
+          `<li class="source-item"><div><strong>[${l.topic}]</strong> <a href="${l.url}" target="_blank" rel="noopener noreferrer">${l.url}</a></div><span class="muted">${l.date}</span></li>`
+      )
+      .join("");
+  }
 }
 
-.chat-msg {
-  margin-bottom: 10px;
-  padding: 8px 10px;
-  border-radius: 8px;
+// Extract text from PDF using PDF.js so AI can read uploaded PDFs accurately
+async function extractPdfText(file) {
+  try {
+    if (!window.pdfjsLib) return "";
+    const arrayBuffer = await file.arrayBuffer();
+    const pdf = await pdfjsLib.getDocument({ data: arrayBuffer }).promise;
+    let fullText = "";
+    const maxPages = Math.min(pdf.numPages, 15);
+    for (let i = 1; i <= maxPages; i++) {
+      const page = await pdf.getPage(i);
+      const content = await page.getTextContent();
+      fullText += content.items.map((item) => item.str).join(" ") + "\n";
+    }
+    return fullText.slice(0, 18000);
+  } catch (e) {
+    console.warn("PDF text extraction warning:", e);
+    return "";
+  }
 }
 
-.chat-msg.user {
-  background: #e3eeff;
+function fileToBase64(file) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(reader.result.split(",")[1]);
+    reader.onerror = reject;
+    reader.readAsDataURL(file);
+  });
 }
 
-.chat-msg.ai {
-  background: #eef2f6;
+async function handleUploadSource() {
+  const dateVal = document.getElementById("uploadDate").value;
+  const topicVal = document.getElementById("uploadTopic").value;
+  const fileInput = document.getElementById("fileInput");
+
+  if (!fileInput.files.length) {
+    alert("আগে অন্তত একটি ফাইল বা ছবি সিলেক্ট করুন।");
+    return;
+  }
+
+  const entry = getOrCreateEntry(dateVal, topicVal);
+
+  for (const file of fileInput.files) {
+    let extractedText = "";
+    let inlineData = null;
+
+    if (file.type === "application/pdf" || file.name.toLowerCase().endsWith(".pdf")) {
+      extractedText = await extractPdfText(file);
+    } else if (file.type === "text/plain") {
+      extractedText = (await file.text()).slice(0, 18000);
+    } else if (file.type.startsWith("image/") && file.size < 3.5 * 1024 * 1024) {
+      inlineData = await fileToBase64(file);
+    }
+
+    entry.sources.push({
+      name: file.name,
+      mimeType: file.type || "application/octet-stream",
+      extractedText,
+      inlineData,
+      addedAt: new Date().toISOString()
+    });
+  }
+
+  fileInput.value = "";
+  renderSubjectWorkspace();
+  await saveDatabaseToDrive();
+  alert("সোর্স যুক্ত হয়েছে এবং সংরক্ষণ করা হয়েছে!");
 }
 
-.muted {
-  color: var(--muted);
-  font-size: 0.85rem;
+async function handleSaveLink() {
+  const dateVal = document.getElementById("linkDate").value;
+  const topicVal = document.getElementById("linkTopic").value;
+  const urlVal = document.getElementById("socialLinkInput").value.trim();
+
+  if (!urlVal) {
+    alert("Facebook বা YouTube লিংক পেস্ট করুন।");
+    return;
+  }
+
+  const entry = getOrCreateEntry(dateVal, topicVal);
+  entry.links.push({
+    url: urlVal,
+    addedAt: new Date().toISOString()
+  });
+
+  document.getElementById("socialLinkInput").value = "";
+  renderSubjectWorkspace();
+  await saveDatabaseToDrive();
+  alert("লিংক সেভ হয়েছে!");
 }
+
+// Gemini API Call updated to gemini-3.5-flash-lite (resolving Pic 1 error)
+async function callGemini(parts) {
+  const apiKey = getGeminiKey().trim();
+  if (!apiKey || !apiKey.startsWith("AIzaSy")) {
+    alert("আগে ৩-লাইন মেনু > 'API Key সেটআপ'-এ গিয়ে সঠিক Gemini API Key (AIzaSy...) বসান।");
+    return null;
+  }
+
+  const models = ["gemini-3.5-flash-lite", "gemini-2.5-flash-lite"];
+  let lastErr = "";
+
+  for (const model of models) {
+    const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(apiKey)}`;
+    const res = await fetch(endpoint, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        contents: [{ role: "user", parts }]
+      })
+    });
+    const data = await res.json();
+    if (!data.error) {
+      return data.candidates?.[0]?.content?.parts?.[0]?.text || "";
+    }
+    lastErr = data.error.message;
+  }
+
+  alert("Gemini API এরর: " + lastErr);
+  return null;
+}
+
+async function handleGenerateExam() {
+  const checkedTopics = Array.from(
+    document.querySelectorAll("#topicCheckboxes input[type='checkbox']:checked")
+  ).map((cb) => cb.value);
+
+  const entries = getSubjectEntries().filter((e) =>
+    checkedTopics.length ? checkedTopics.includes(e.topic) : true
+  );
+
+  if (entries.length === 0) {
+    alert("আগে Source Upload বা Link সেকশন থেকে সোর্স যোগ করুন।");
+    return;
+  }
+
+  const count = Number(document.getElementById("questionCount").value);
+  const mins = Number(document.getElementById("examMinutes").value) || 10;
+
+  const parts = [];
+  const textBlocks = [];
+
+  for (const ent of entries) {
+    for (const s of ent.sources || []) {
+      textBlocks.push(`টপিক: ${ent.topic} | ফাইল: ${s.name}\nবিষয়বস্তু:\n${s.extractedText || "(ছবি/ফাইল সংযুক্ত)"}`);
+      if (s.inlineData && s.mimeType && s.mimeType.startsWith("image/")) {
+        parts.push({ inlineData: { mimeType: s.mimeType, data: s.inlineData } });
+      }
+    }
+    for (const l of ent.links || []) {
+      textBlocks.push(`টপিক: ${ent.topic} | শেয়ারকৃত লিংক: ${l.url}`);
+    }
+  }
+
+  const prompt = `
+তুমি একজন বিসিএস পরীক্ষার প্রশ্নপ্রণেতা। নিচে দেওয়া সোর্সের তথ্য ও সংযুক্ত ছবির ভেতরে যা আছে, শুধুমাত্র সেগুলোর ওপর ভিত্তি করে ঠিক ${count}টি মানসম্মত বহুনির্বাচনী প্রশ্ন (MCQ) তৈরি করো।
+সোর্সের বাইরে থেকে কোনো তথ্য যোগ করবে না।
+অবশ্যই নিচের শুদ্ধ JSON অ্যারে ফরম্যাটে উত্তর দাও (কোনো বাড়তি লেখা বা \`\`\`json চিহ্ন ছাড়া):
+[
+  {
+    "question": "প্রশ্নটি এখানে লিখুন",
+    "options": ["অপশন A", "অপশন B", "অপশন C", "অপশন D"],
+    "answerIndex": 0,
+    "explanation": "সোর্স অনুযায়ী প্রতিটি উত্তরের স্পষ্ট ব্যাখ্যা"
+  }
+]
+
+সোর্স তথ্য:
+${textBlocks.join("\n\n---\n\n")}
+`;
+  parts.unshift({ text: prompt });
+
+  const loadingEl = document.getElementById("examLoadingMsg");
+  loadingEl.textContent = "AI সোর্স বিশ্লেষণ করে প্রশ্ন তৈরি করছে, অনুগ্রহ করে কয়েক সেকেন্ড অপেক্ষা করুন...";
+
+  const raw = await callGemini(parts);
+  loadingEl.textContent = "";
+  if (!raw) return;
+
+  try {
+    const cleaned = raw.replace(/```json|```/gi, "").trim();
+    const mcqs = JSON.parse(cleaned);
+    state.activeMcqs = mcqs;
+    state.userAnswers = {};
+    state.flagged = {};
+
+    // Save generated MCQs to the first selected topic entry & Drive
+    entries[0].mcqs = entries[0].mcqs || [];
+    entries[0].mcqs.push(...mcqs);
+    await saveDatabaseToDrive();
+    renderSubjectWorkspace();
+
+    // Populate Pic 3 Style Exam Details Card
+    document.getElementById("overviewExamName").textContent = `${state.subject} — Model Exam`;
+    document.getElementById("overviewTopics").textContent = checkedTopics.join(", ") || "সকল টপিক";
+    document.getElementById("overviewMarks").textContent = mcqs.length;
+    document.getElementById("overviewDuration").textContent = `${mins} min`;
+    document.getElementById("examDetailsCard").style.display = "block";
+  } catch (err) {
+    alert("প্রশ্ন পার্স করতে সমস্যা হয়েছে, আবার চেষ্টা করুন।");
+    console.error(err, raw);
+  }
+}
+
+// Open Pic 4 Style Arena in 3 modes: "exam", "practice", "answers"
+function openArena(mode) {
+  if (!state.activeMcqs.length) return;
+  state.arenaMode = mode;
+  state.userAnswers = {};
+  state.flagged = {};
+
+  document.getElementById("examSetupBox").style.display = "none";
+  document.getElementById("examArenaBox").style.display = "block";
+
+  const modeLabels = {
+    exam: "LIVE TIMED EXAM",
+    practice: "PRACTICE MODE (ব্যাখ্যাসহ)",
+    answers: "ANSWER SHEET & EXPLANATION"
+  };
+  document.getElementById("arenaModeTag").textContent = modeLabels[mode];
+  document.getElementById("arenaTitle").textContent = `${state.subject}`;
+
+  clearInterval(state.timerInterval);
+  const timerEl = document.getElementById("arenaTimer");
+  const footerEl = document.getElementById("examFooterBar");
+
+  if (mode === "exam") {
+    timerEl.style.display = "inline-block";
+    footerEl.style.display = "flex";
+    const mins = Number(document.getElementById("examMinutes").value) || 10;
+    state.secondsLeft = mins * 60;
+    const tick = () => {
+      const m = Math.floor(state.secondsLeft / 60);
+      const s = state.secondsLeft % 60;
+      timerEl.textContent = `${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
+      if (state.secondsLeft <= 0) {
+        clearInterval(state.timerInterval);
+        submitExam();
+      }
+      state.secondsLeft -= 1;
+    };
+    tick();
+    state.timerInterval = setInterval(tick, 1000);
+  } else {
+    timerEl.style.display = "none";
+    footerEl.style.display = "none";
+  }
+
+  renderArenaQuestions(mode === "answers");
+}
+
+function renderArenaQuestions(revealAll) {
+  const container = document.getElementById("questionsContainer");
+  const letters = ["A", "B", "C", "D"];
+  container.innerHTML = "";
+
+  state.activeMcqs.forEach((q, idx) => {
+    const card = document.createElement("div");
+    card.className = "q-card" + (state.flagged[idx] ? " flagged" : "");
+
+    const chosen = state.userAnswers[idx];
+    const showExp =
+      revealAll || (state.arenaMode === "practice" && chosen !== undefined);
+
+    let optionsHtml = "";
+    (q.options || []).forEach((opt, oIdx) => {
+      let cls = "opt-item";
+      if (showExp) {
+        if (oIdx === q.answerIndex) cls += " correct";
+        else if (chosen === oIdx) cls += " wrong";
+      } else if (chosen === oIdx) {
+        cls += " selected";
+      }
+
+      optionsHtml += `
+        <div class="${cls}" data-q="${idx}" data-opt="${oIdx}">
+          <span class="opt-letter">${letters[oIdx] || oIdx + 1}</span>
+          <span>${opt}</span>
+        </div>
+      `;
+    });
+
+    const expHtml = showExp
+      ? `<div class="explanation-box"><strong>সঠিক উত্তর: ${letters[q.answerIndex]}</strong><br/>${q.explanation || ""}</div>`
+      : "";
+
+    card.innerHTML = `
+      <div class="q-header">
+        <div class="q-title"><span class="q-num">${idx + 1}</span><span>${q.question}</span></div>
+        <button class="flag-btn" data-flag="${idx}">${state.flagged[idx] ? "Flagged ✓" : "Flag"}</button>
+      </div>
+      <div>${optionsHtml}</div>
+      ${expHtml}
+    `;
+    container.appendChild(card);
+  });
+
+  // Option click handlers
+  container.querySelectorAll(".opt-item").forEach((el) => {
+    el.onclick = () => {
+      if (revealAll) return;
+      const qIdx = Number(el.dataset.q);
+      const oIdx = Number(el.dataset.opt);
+      if (state.arenaMode === "practice" && state.userAnswers[qIdx] !== undefined) return;
+      state.userAnswers[qIdx] = oIdx;
+      updateAnswerCounter();
+      renderArenaQuestions(false);
+    };
+  });
+
+  // Flag button handlers
+  container.querySelectorAll(".flag-btn").forEach((btn) => {
+    btn.onclick = () => {
+      const qIdx = Number(btn.dataset.flag);
+      state.flagged[qIdx] = !state.flagged[qIdx];
+      renderArenaQuestions(revealAll);
+    };
+  });
+
+  updateAnswerCounter();
+}
+
+function updateAnswerCounter() {
+  const total = state.activeMcqs.length;
+  const answered = Object.keys(state.userAnswers).length;
+  document.getElementById("answeredCounter").textContent = `${answered} of ${total} answered`;
+  document.getElementById("leftCounter").textContent = `${total - answered} left`;
+}
+
+async function submitExam() {
+  clearInterval(state.timerInterval);
+  let correct = 0;
+  let wrong = 0;
+
+  state.activeMcqs.forEach((q, idx) => {
+    const chosen = state.userAnswers[idx];
+    if (chosen !== undefined) {
+      if (chosen === q.answerIndex) correct += 1;
+      else wrong += 1;
+    }
+  });
+
+  const score = correct - wrong * 0.5;
+  document.getElementById("examFooterBar").style.display = "none";
+  document.getElementById("arenaTimer").textContent = `স্কোর: ${score}`;
+
+  state.db.examResults.push({
+    date: new Date().toISOString(),
+    subject: state.subject,
+    correct,
+    wrong,
+    score
+  });
+  await saveDatabaseToDrive();
+
+  alert(`পরীক্ষা সম্পন্ন!\nসঠিক: ${correct}টি\nভুল: ${wrong}টি\nপ্রাপ্ত নম্বর: ${score} (নেগেটিভ ০.৫০সহ)`);
+  renderArenaQuestions(true);
+}
+
+// Event Listeners
+document.getElementById("menuToggleBtn").onclick = (e) => {
+  e.stopPropagation();
+  document.getElementById("menuDropdown").classList.toggle("open");
+};
+
+document.addEventListener("click", (e) => {
+  const menu = document.getElementById("menuDropdown");
+  if (!menu.contains(e.target) && e.target.id !== "menuToggleBtn") {
+    menu.classList.remove("open");
+  }
+});
+
+document.getElementById("loginBtn").onclick = () => initGoogleAuth(false);
+document.getElementById("syncDriveBtn").onclick = loadDatabaseFromDrive;
+document.getElementById("backHomeBtn").onclick = goHome;
+
+document.getElementById("openSettingsBtn").onclick = () => {
+  document.getElementById("clientIdInput").value = getClientId();
+  document.getElementById("geminiKeyInput").value = getGeminiKey();
+  document.getElementById("settingsModal").classList.add("open");
+  document.getElementById("menuDropdown").classList.remove("open");
+};
+
+document.getElementById("closeSettingsBtn").onclick = () => {
+  document.getElementById("settingsModal").classList.remove("open");
+};
+
+document.getElementById("saveKeysBtn").onclick = () => {
+  localStorage.setItem("BCS_GOOGLE_CLIENT_ID", document.getElementById("clientIdInput").value.trim());
+  localStorage.setItem("BCS_GEMINI_API_KEY", document.getElementById("geminiKeyInput").value.trim());
+  document.getElementById("settingsModal").classList.remove("open");
+  alert("চাবি দুটো সেভ হয়েছে!");
+};
+
+document.querySelectorAll(".tab-btn").forEach((btn) => {
+  btn.onclick = () => switchTab(btn.dataset.tab);
+});
+
+document.getElementById("uploadSourceBtn").onclick = handleUploadSource;
+document.getElementById("saveLinkBtn").onclick = handleSaveLink;
+document.getElementById("generateExamBtn").onclick = handleGenerateExam;
+document.getElementById("startLiveExamBtn").onclick = () => openArena("exam");
+document.getElementById("startPracticeBtn").onclick = () => openArena("practice");
+document.getElementById("showAnswersBtn").onclick = () => openArena("answers");
+
+document.getElementById("exitArenaBtn").onclick = () => {
+  clearInterval(state.timerInterval);
+  document.getElementById("examArenaBox").style.display = "none";
+  document.getElementById("examSetupBox").style.display = "block";
+};
+
+document.getElementById("submitExamBtn").onclick = submitExam;
+
+// Initialize App
+renderHomeSubjects();
+restoreSessionOnLoad();
