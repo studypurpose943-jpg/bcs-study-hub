@@ -8,23 +8,23 @@
   <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
   <style>
     :root {
-      --bg: #0b1120;
-      --surface: #111827;
-      --surface-2: #172033;
-      --surface-hover: #1e293b;
-      --text: #f1f5f9;
-      --muted: #94a3b8;
-      --primary: #1d6ce0;
-      --primary-hover: #1558bd;
-      --border: #243044;
-      --success: #10b981;
-      --warning-bg: rgba(234, 179, 8, 0.12);
-      --warning-border: rgba(234, 179, 8, 0.35);
-      --warning-text: #facc15;
-      --info-bg: rgba(16, 185, 129, 0.12);
-      --info-border: rgba(16, 185, 129, 0.35);
-      --info-text: #34d399;
-      --danger: #ef4444;
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --surface-2: #f1f5f9;
+      --surface-hover: #e2e8f0;
+      --text: #0f172a;
+      --muted: #475569;
+      --primary: #1d4ed8;
+      --primary-hover: #1e40af;
+      --border: #cbd5e1;
+      --success: #059669;
+      --warning-bg: #fef9c3;
+      --warning-border: #eab308;
+      --warning-text: #854d0e;
+      --info-bg: #dcfce7;
+      --info-border: #10b981;
+      --info-text: #065f46;
+      --danger: #dc2626;
       --radius: 12px;
     }
 
@@ -38,6 +38,7 @@
       min-height: 100vh;
     }
 
+    /* Topbar & 3-Line Menu */
     .topbar {
       background: var(--surface);
       border-bottom: 1px solid var(--border);
@@ -48,6 +49,7 @@
       position: sticky;
       top: 0;
       z-index: 30;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.05);
     }
 
     .brand-wrap {
@@ -59,7 +61,7 @@
     .brand h1 {
       font-size: 1.25rem;
       font-weight: 700;
-      color: #ffffff;
+      color: var(--text);
     }
 
     .menu-wrapper { position: relative; }
@@ -84,12 +86,12 @@
       position: absolute;
       right: 0;
       top: 48px;
-      width: 260px;
+      width: 265px;
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: 12px;
       padding: 14px;
-      box-shadow: 0 14px 30px rgba(0, 0, 0, 0.55);
+      box-shadow: 0 14px 30px rgba(15, 23, 42, 0.16);
       display: none;
       flex-direction: column;
       gap: 10px;
@@ -109,21 +111,23 @@
     }
 
     .status-badge.connected {
-      background: rgba(16, 185, 129, 0.14);
-      border-color: rgba(16, 185, 129, 0.4);
-      color: #34d399;
+      background: #dcfce7;
+      border-color: #10b981;
+      color: #065f46;
       font-weight: 600;
     }
 
+    /* Compact Wide Container */
     .container {
       max-width: 1100px;
       margin: 26px auto;
       padding: 0 20px 95px;
     }
 
+    /* Buttons */
     .btn {
       border: 1px solid var(--border);
-      background: var(--surface-2);
+      background: var(--surface);
       color: var(--text);
       padding: 10px 16px;
       border-radius: 8px;
@@ -142,8 +146,22 @@
     }
 
     .btn-primary:hover { background: var(--primary-hover); }
+
+    .btn-danger {
+      background: #fee2e2;
+      border-color: #fca5a5;
+      color: #b91c1c;
+      padding: 6px 12px;
+      font-size: 0.84rem;
+    }
+
+    .btn-danger:hover {
+      background: #fecaca;
+    }
+
     .btn-full { width: 100%; text-align: center; }
 
+    /* Home Subject Grid */
     .subject-grid {
       display: grid;
       grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
@@ -154,26 +172,27 @@
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: var(--radius);
-      padding: 22px 20px;
+      padding: 20px;
       cursor: pointer;
-      transition: transform 0.15s ease, border-color 0.15s ease, background 0.15s ease;
+      transition: transform 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
       display: flex;
       align-items: center;
       gap: 14px;
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04);
     }
 
     .subject-card:hover {
       transform: translateY(-2px);
       border-color: var(--primary);
-      background: var(--surface-2);
+      box-shadow: 0 8px 18px rgba(29, 78, 216, 0.12);
     }
 
     .subject-icon {
       width: 40px;
       height: 40px;
       border-radius: 10px;
-      background: rgba(29, 108, 224, 0.16);
-      color: #60a5fa;
+      background: #dbeafe;
+      color: var(--primary);
       display: flex;
       align-items: center;
       justify-content: center;
@@ -185,9 +204,10 @@
     .subject-title {
       font-size: 1.02rem;
       font-weight: 600;
-      color: #f8fafc;
+      color: var(--text);
     }
 
+    /* Subject Workspace & 3 Option Tabs */
     .workspace-header {
       display: flex;
       flex-wrap: wrap;
@@ -230,11 +250,12 @@
       border-radius: var(--radius);
       padding: 20px;
       margin-bottom: 18px;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
     }
 
     .card h2, .card h3 {
       margin-bottom: 14px;
-      color: #ffffff;
+      color: var(--text);
     }
 
     .form-row {
@@ -260,6 +281,7 @@
       font-family: inherit;
     }
 
+    /* Topic Multi-Select Pills */
     .topic-chips {
       display: flex;
       flex-wrap: wrap;
@@ -282,81 +304,60 @@
 
     .topic-chip input { accent-color: var(--primary); }
 
-    .exam-overview-header {
-      text-align: center;
-      margin-bottom: 20px;
-    }
-
-    .exam-overview-header .tag {
-      font-size: 0.78rem;
-      letter-spacing: 1.5px;
-      color: #60a5fa;
-      font-weight: 700;
-      text-transform: uppercase;
-    }
-
-    .exam-overview-header h2 {
-      font-size: 1.5rem;
-      margin-top: 4px;
-    }
-
-    .details-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 16px;
-      margin-bottom: 20px;
-    }
-
-    @media (max-width: 760px) {
-      .details-grid { grid-template-columns: 1fr; }
-    }
-
-    .detail-box {
-      background: var(--surface-2);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 18px;
-    }
-
-    .detail-row {
-      display: flex;
-      justify-content: space-between;
-      padding: 10px 0;
-      border-bottom: 1px solid var(--border);
-      font-size: 0.92rem;
-    }
-
-    .detail-row:last-child { border-bottom: none; }
-
-    .action-row-3 {
+    /* Exam Quick Launch Box inside Exam Tab */
+    .quick-launch-bar {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
       gap: 12px;
+      margin-top: 16px;
+      padding-top: 16px;
+      border-top: 1px solid var(--border);
     }
 
     @media (max-width: 650px) {
-      .action-row-3 { grid-template-columns: 1fr; }
+      .quick-launch-bar { grid-template-columns: 1fr; }
     }
 
+    .btn-start-big {
+      padding: 13px 18px;
+      font-size: 1rem;
+      font-weight: 700;
+    }
+
+    /* Live Exam Arena */
     .exam-topbar {
       background: var(--surface);
       border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 14px 18px;
+      border-radius: 14px;
+      padding: 16px 22px;
       display: flex;
+      flex-wrap: wrap;
       justify-content: space-between;
       align-items: center;
+      gap: 14px;
       margin-bottom: 14px;
+      box-shadow: 0 4px 14px rgba(15, 23, 42, 0.06);
     }
 
+    /* Large, High-Visibility Timer */
     .timer-pill {
-      background: rgba(29, 108, 224, 0.18);
-      border: 1px solid #3b82f6;
-      color: #93c5fd;
-      padding: 6px 14px;
-      border-radius: 20px;
-      font-weight: 700;
-      font-size: 0.95rem;
+      background: #eff6ff;
+      border: 2px solid var(--primary);
+      color: var(--primary);
+      padding: 10px 24px;
+      border-radius: 14px;
+      font-weight: 800;
+      font-size: 2rem;
+      letter-spacing: 1px;
+      line-height: 1.1;
+      font-variant-numeric: tabular-nums;
+      box-shadow: 0 4px 12px rgba(29, 78, 216, 0.14);
+    }
+
+    .timer-pill.urgent {
+      background: #fef2f2;
+      border-color: var(--danger);
+      color: var(--danger);
     }
 
     .notice-banner {
@@ -388,11 +389,12 @@
       padding: 18px;
       margin-bottom: 14px;
       transition: border-color 0.15s ease, background 0.15s ease;
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.03);
     }
 
     .q-card.flagged {
-      border-color: var(--success);
-      background: rgba(16, 185, 129, 0.08);
+      border: 2px solid var(--success);
+      background: #ecfdf5;
     }
 
     .q-header {
@@ -426,18 +428,20 @@
     }
 
     .flag-btn {
-      background: transparent;
+      background: var(--surface);
       border: 1px solid var(--border);
       color: var(--muted);
-      padding: 4px 10px;
+      padding: 5px 11px;
       border-radius: 6px;
       cursor: pointer;
       font-size: 0.82rem;
+      font-weight: 600;
     }
 
     .q-card.flagged .flag-btn {
+      background: var(--success);
       border-color: var(--success);
-      color: var(--success);
+      color: #ffffff;
     }
 
     .opt-item {
@@ -454,23 +458,26 @@
     }
 
     .opt-item:hover {
-      border-color: #475569;
-      background: var(--surface-hover);
+      border-color: var(--primary);
+      background: #eff6ff;
     }
 
     .opt-item.selected {
       border-color: var(--primary);
-      background: rgba(29, 108, 224, 0.18);
+      background: #dbeafe;
+      font-weight: 600;
     }
 
     .opt-item.correct {
       border-color: var(--success);
-      background: rgba(16, 185, 129, 0.18);
+      background: #d1fae5;
+      font-weight: 600;
     }
 
     .opt-item.wrong {
       border-color: var(--danger);
-      background: rgba(239, 68, 68, 0.18);
+      background: #fee2e2;
+      font-weight: 600;
     }
 
     .opt-letter {
@@ -478,12 +485,13 @@
       height: 26px;
       border-radius: 50%;
       border: 1px solid var(--border);
+      background: var(--surface);
       display: inline-flex;
       align-items: center;
       justify-content: center;
       font-size: 0.82rem;
       font-weight: 700;
-      color: var(--muted);
+      color: var(--text);
       flex-shrink: 0;
     }
 
@@ -495,14 +503,15 @@
 
     .explanation-box {
       margin-top: 12px;
-      padding: 12px;
+      padding: 12px 14px;
       border-radius: 8px;
-      background: var(--surface-2);
-      border-left: 3px solid #60a5fa;
-      font-size: 0.9rem;
-      color: #cbd5e1;
+      background: #f1f5f9;
+      border-left: 4px solid var(--primary);
+      font-size: 0.92rem;
+      color: var(--text);
     }
 
+    /* Sticky Bottom Submit Bar */
     .exam-footer {
       position: fixed;
       bottom: 0;
@@ -515,6 +524,7 @@
       justify-content: space-between;
       align-items: center;
       z-index: 40;
+      box-shadow: 0 -4px 12px rgba(15, 23, 42, 0.06);
     }
 
     .source-list { list-style: none; margin-top: 12px; }
@@ -528,17 +538,26 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
-      gap: 10px;
+      gap: 12px;
       font-size: 0.9rem;
     }
 
-    .source-item a { color: #60a5fa; text-decoration: none; }
+    .source-item-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+
+    .source-item a { color: var(--primary); text-decoration: none; font-weight: 500; }
+    .source-item a:hover { text-decoration: underline; }
     .muted { color: var(--muted); font-size: 0.88rem; }
 
+    /* Modal for API Key Setup */
     .modal-backdrop {
       position: fixed;
       inset: 0;
-      background: rgba(0, 0, 0, 0.7);
+      background: rgba(15, 23, 42, 0.45);
       display: none;
       align-items: center;
       justify-content: center;
@@ -555,6 +574,7 @@
       padding: 22px;
       width: 100%;
       max-width: 480px;
+      box-shadow: 0 18px 36px rgba(15, 23, 42, 0.2);
     }
   </style>
 </head>
@@ -578,9 +598,86 @@
     </div>
   </header>
 
+  <!-- API Key Setup Modal -->
   <div id="settingsModal" class="modal-backdrop">
     <div class="modal-card">
       <h3>API Key ও Client ID সেটআপ</h3>
       <div style="display: flex; flex-direction: column; gap: 10px; margin: 14px 0;">
         <label class="muted">Google OAuth Client ID</label>
-        <input id="clientIdInput" type="text" placeholder="...apps.googleusercontent
+        <input id="clientIdInput" type="text" placeholder="...apps.googleusercontent.com" />
+        <label class="muted">Gemini API Key (AIzaSy...)</label>
+        <input id="geminiKeyInput" type="text" placeholder="AIzaSy..." />
+      </div>
+      <div style="display: flex; gap: 10px; justify-content: flex-end;">
+        <button id="closeSettingsBtn" class="btn">বন্ধ করুন</button>
+        <button id="saveKeysBtn" class="btn btn-primary">সেভ করুন</button>
+      </div>
+    </div>
+  </div>
+
+  <main class="container">
+    <!-- Home View: Only Subject Cards -->
+    <section id="homeView">
+      <div id="subjectGrid" class="subject-grid"></div>
+    </section>
+
+    <!-- Subject Workspace View -->
+    <section id="subjectView" style="display: none;">
+      <div class="workspace-header">
+        <h2 id="activeSubjectTitle">সাবজেক্টের নাম</h2>
+      </div>
+
+      <!-- 3 Options inside each subject -->
+      <div class="tab-bar">
+        <button class="tab-btn active" data-tab="exam">Exam</button>
+        <button class="tab-btn" data-tab="upload">Source Upload</button>
+        <button class="tab-btn" data-tab="links">Facebook / YouTube Link</button>
+      </div>
+
+      <!-- TAB 1: EXAM -->
+      <div id="tab-exam">
+        <div id="examSetupBox" class="card">
+          <h3>পরীক্ষা শুরু করুন</h3>
+          <p class="muted" style="margin-bottom: 8px;">কোন কোন টপিকের ওপর পরীক্ষা দিতে চাও তা সিলেক্ট করো:</p>
+          <div id="topicCheckboxes" class="topic-chips"></div>
+
+          <div class="form-row">
+            <div>
+              <label class="muted">কয়টি MCQ:</label><br />
+              <select id="questionCount">
+                <option value="5">৫টি MCQ</option>
+                <option value="10" selected>১০টি MCQ</option>
+                <option value="20">২০টি MCQ</option>
+                <option value="30">৩০টি MCQ</option>
+                <option value="50">৫০টি MCQ</option>
+              </select>
+            </div>
+            <div>
+              <label class="muted">সময় (মিনিট):</label><br />
+              <input id="examMinutes" type="number" min="1" max="180" value="10" style="width: 110px;" />
+            </div>
+            <div style="align-self: flex-end;">
+              <span class="muted" id="savedBankInfo">সংরক্ষিত প্রশ্ন: ০টি</span>
+            </div>
+          </div>
+
+          <div id="examLoadingMsg" class="muted" style="margin-top: 8px;"></div>
+
+          <!-- Direct Exam Start Buttons right inside Exam Tab -->
+          <div class="quick-launch-bar">
+            <button id="startLiveExamBtn" class="btn btn-primary btn-start-big">Start Exam</button>
+            <button id="startPracticeBtn" class="btn btn-start-big">Practice (ব্যাখ্যাসহ)</button>
+            <button id="showAnswersBtn" class="btn btn-start-big">Show Answers</button>
+          </div>
+        </div>
+
+        <!-- Live Exam / Practice Arena -->
+        <div id="examArenaBox" style="display: none;">
+          <div class="exam-topbar">
+            <div>
+              <div style="font-size: 0.8rem; color: var(--primary); font-weight: 700;" id="arenaModeTag">LIVE TIMED EXAM</div>
+              <strong id="arenaTitle" style="font-size: 1.15rem;">Exam</strong>
+            </div>
+            <div style="display: flex; align-items: center; gap: 14px;">
+              <span id="arenaTimer" class="timer-pill">10:00</span>
+              <button id="
