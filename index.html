@@ -18,8 +18,6 @@
       --primary: #1e40af;
       --primary-2: #2563eb;
       --primary-soft: #eff6ff;
-      --gold: #b45309;
-      --gold-soft: #fffbeb;
       --border: #e2e8f0;
       --border-2: #cbd5e1;
       --ok: #059669;
@@ -46,47 +44,6 @@
       min-height: 100vh;
     }
 
-    /* Login Gate */
-    .login-screen {
-      min-height: 100vh;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 20px;
-    }
-
-    .login-card {
-      width: 100%;
-      max-width: 440px;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 22px;
-      padding: 30px 26px;
-      box-shadow: var(--sh-2);
-    }
-
-    .brand-row {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      margin-bottom: 14px;
-    }
-
-    .brand-logo {
-      width: 44px;
-      height: 44px;
-      border-radius: 13px;
-      background: linear-gradient(135deg, var(--primary), #3b82f6);
-      color: #fff;
-      font-weight: 800;
-      font-size: 1.2rem;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      box-shadow: 0 6px 16px rgba(30, 64, 175, 0.25);
-    }
-
-    /* Top Bar */
     .topbar {
       background: rgba(255, 255, 255, 0.94);
       backdrop-filter: blur(12px);
@@ -104,17 +61,35 @@
     .topbar-left { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
     .topbar-right { display: flex; align-items: center; gap: 10px; }
 
-    .user-chip {
+    .brand-logo {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, var(--primary), #3b82f6);
+      color: #fff;
+      font-weight: 800;
+      font-size: 1rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .sync-badge {
       padding: 6px 12px;
       border-radius: 999px;
-      background: var(--primary-soft);
-      border: 1px solid #bfdbfe;
-      color: var(--primary);
-      font-size: 0.84rem;
+      background: #fef2f2;
+      border: 1px solid #fecaca;
+      color: var(--bad);
+      font-size: 0.82rem;
       font-weight: 700;
     }
 
-    /* 3-Line Menu */
+    .sync-badge.connected {
+      background: var(--ok-soft);
+      border-color: #a7f3d0;
+      color: var(--ok);
+    }
+
     .menu-wrap { position: relative; }
 
     .menu-btn {
@@ -135,7 +110,7 @@
       position: absolute;
       right: 0;
       top: 46px;
-      width: 270px;
+      width: 275px;
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: var(--r-md);
@@ -148,24 +123,6 @@
 
     .menu-drawer.open { display: flex; }
 
-    .sync-pill {
-      padding: 8px 10px;
-      border-radius: var(--r-sm);
-      background: var(--surface-2);
-      border: 1px solid var(--border);
-      font-size: 0.82rem;
-      color: var(--muted);
-      text-align: center;
-      font-weight: 600;
-    }
-
-    .sync-pill.on {
-      background: var(--ok-soft);
-      border-color: #a7f3d0;
-      color: var(--ok);
-    }
-
-    /* Sticky Exam Bar during Live Exam */
     .sticky-exam-bar {
       display: none;
       position: sticky;
@@ -208,7 +165,20 @@
 
     .container { max-width: 1160px; margin: 22px auto; padding: 0 18px 100px; }
 
-    /* Big Home Exam Tab */
+    .lock-banner {
+      background: #fffbeb;
+      border: 1px solid #fcd34d;
+      color: #92400e;
+      border-radius: var(--r-md);
+      padding: 14px 18px;
+      margin-bottom: 18px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
     .home-hero-tab {
       width: 100%;
       padding: 16px 20px;
@@ -229,7 +199,6 @@
 
     .home-hero-tab:hover { filter: brightness(1.04); }
 
-    /* Subject Grid */
     .sub-grid {
       display: grid;
       grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
@@ -270,7 +239,6 @@
 
     .sub-title { font-weight: 700; font-size: 1rem; color: var(--text); }
 
-    /* Cards & Buttons */
     .card {
       background: var(--surface);
       border: 1px solid var(--border);
@@ -297,7 +265,6 @@
     .btn:hover { background: var(--surface-hover); }
     .btn-p { background: var(--primary-2); border-color: var(--primary-2); color: #fff; }
     .btn-p:hover { background: var(--primary); }
-    .btn-ok { background: var(--ok); border-color: var(--ok); color: #fff; }
     .btn-del {
       padding: 5px 10px;
       border-radius: 7px;
@@ -336,7 +303,6 @@
       cursor: pointer;
     }
 
-    /* Serial Video & PDF */
     .media-item {
       border: 1px solid var(--border);
       border-radius: var(--r-md);
@@ -354,7 +320,6 @@
       background: #0f172a;
     }
 
-    /* Exam Layout with Side Result History */
     .exam-layout {
       display: grid;
       grid-template-columns: 1fr 310px;
@@ -434,7 +399,6 @@
 
     .muted { color: var(--muted); font-size: 0.86rem; }
 
-    /* Modal */
     .modal-bg {
       display: none;
       position: fixed;
@@ -462,55 +426,60 @@
   </style>
 </head>
 <body>
+  <header class="topbar">
+    <div class="topbar-left">
+      <button id="goHomeBtn" class="btn" style="display:none;">← সব সাবজেক্ট</button>
+      <div class="brand-logo">B</div>
+      <strong style="font-size:1.1rem;">BCS Study Hub</strong>
+      <span id="driveBadge" class="sync-badge">Google Drive সংযুক্ত নয়</span>
+    </div>
 
-  <!-- Login Screen -->
-  <div id="loginScreen" class="login-screen">
-    <div class="login-card">
-      <div class="brand-row">
-        <div class="brand-logo">B</div>
-        <div>
-          <h2 style="font-size:1.3rem;">BCS Study Hub</h2>
-          <div class="muted">লগইন করে সোর্স, ক্লাস ও পরীক্ষা শুরু করুন</div>
+    <div class="topbar-right">
+      <button id="topConnectDriveBtn" class="btn btn-p">Google Drive Connect & Sync</button>
+      <div class="menu-wrap">
+        <button id="menuToggleBtn" class="menu-btn" aria-label="Menu">☰</button>
+        <div id="menuDrawer" class="menu-drawer">
+          <button id="mConnectDriveBtn" class="btn btn-p">Google Drive Connect & Sync</button>
+          <button id="mSyncNowBtn" class="btn">এখনই Drive Sync করুন</button>
+          <button id="mApiKeyBtn" class="btn">API Key সেটআপ</button>
+          <hr style="border:none; border-top:1px solid var(--border);" />
+          <button id="mSourceBtn" class="btn">Source Upload (≤120MB)</button>
+          <button id="mMcqMakeBtn" class="btn">MCQ Making</button>
+          <button id="mQBankBtn" class="btn">Question Bank</button>
+          <hr style="border:none; border-top:1px solid var(--border);" />
+          <button id="mLogoutBtn" class="btn btn-del" style="width:100%; padding:8px;">Logout (Drive Disconnect)</button>
         </div>
       </div>
+    </div>
+  </header>
 
-      <div class="fg" style="margin-bottom:12px;">
-        <label class="lbl">আপনার নাম বা আইডি</label>
-        <input id="loginUserInput" type="text" placeholder="যেমন: Zahurul Islam" />
+  <div id="stickyExamBar" class="sticky-exam-bar">
+    <div class="sticky-inner">
+      <div>
+        <strong id="liveExamTitle">Live Exam</strong>
+        <div id="liveExamMeta" class="muted"></div>
       </div>
-
-      <div class="fg" style="margin-bottom:16px;">
-        <label class="lbl">পিন / পাসকোড (প্রোফাইল লক/আনলকের জন্য)</label>
-        <input id="loginPinInput" type="password" placeholder="যেকোনো পিন দিন" />
-      </div>
-
-      <div style="display:flex; flex-direction:column; gap:9px;">
-        <button id="enterAccountBtn" class="btn btn-p" style="padding:11px;">লগইন করে প্রবেশ করুন</button>
-        <button id="googleLoginStartBtn" class="btn" style="padding:10px;">Google Drive দিয়ে সাইন-ইন ও সিঙ্ক</button>
+      <div style="display:flex; align-items:center; gap:12px;">
+        <div id="liveTimer" class="timer-box">10:00</div>
+        <button id="stickySubmitBtn" class="btn btn-p" style="padding:10px 18px;">Submit Exam</button>
+        <button id="exitExamBtn" class="btn">বন্ধ</button>
       </div>
     </div>
   </div>
 
-  <!-- Main App -->
-  <div id="appShell" style="display:none;">
-    <header class="topbar">
-      <div class="topbar-left">
-        <button id="goHomeBtn" class="btn" style="display:none;">← সব সাবজেক্ট</button>
-        <strong style="font-size:1.1rem;">BCS Study Hub</strong>
-        <span id="activeUserChip" class="user-chip"></span>
+  <main class="container">
+    <div id="driveLockBanner" class="lock-banner">
+      <div>
+        <strong>Google অ্যাকাউন্ট দিয়ে সিঙ্ক করা হয়নি:</strong> এখন কোনো সংরক্ষিত ডাটা শো করছে না। Google Drive সংযুক্ত করলে আপনার সব ডাটা লোড ও অটো-সিঙ্ক হবে।
       </div>
+      <button id="bannerConnectBtn" class="btn btn-p">এখনই Google দিয়ে সংযুক্ত করুন</button>
+    </div>
 
-      <div class="topbar-right">
-        <div class="menu-wrap">
-          <button id="menuToggleBtn" class="menu-btn" aria-label="Menu">☰</button>
-          <div id="menuDrawer" class="menu-drawer">
-            <div id="driveSyncPill" class="sync-pill">Drive সিঙ্ক অফলাইন</div>
-            <button id="mDriveLoginBtn" class="btn btn-p">Google Drive সংযোগ</button>
-            <button id="mSyncNowBtn" class="btn">এখনই Drive Sync করুন</button>
-            <button id="mApiKeyBtn" class="btn">API Key সেটআপ</button>
-            <hr style="border:none; border-top:1px solid var(--border);" />
-            <button id="mSourceBtn" class="btn">Source Upload (≤120MB)</button>
-            <button id="mMcqMakeBtn" class="btn">MCQ Making</button>
-            <button id="mQBankBtn" class="btn">Question Bank</button>
-            <hr style="border:none; border-top:1px solid var(--border);" />
-            <button id="mLogoutBtn" class="btn btn-del" style="width:100%;
+    <section id="homeView">
+      <button id="openExamTabBtn" class="home-hero-tab">
+        <span>📝 Exam (এক বা একাধিক সাবজেক্ট / টপিক পরীক্ষা)</span>
+        <span>খুলুন →</span>
+      </button>
+
+      <div class="card" style="padding:14px 18px; margin-bottom:16px;">
+        <div class="row" style="margin-bottom
