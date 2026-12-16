@@ -7,26 +7,20 @@
   <title>BCS Study Hub</title>
   <style>
     :root {
-      --bg: #f3f6fb;
-      --surface: #ffffff;
-      --surface-2: #f8fafc;
-      --surface-hover: #eef3f9;
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --soft: #f8fafc;
+      --hover: #eef2ff;
       --text: #0f172a;
       --muted: #475569;
-      --primary: #1e40af;
+      --primary: #1d4ed8;
       --primary-2: #2563eb;
       --primary-soft: #eff6ff;
-      --border: #e2e8f0;
-      --border-2: #cbd5e1;
+      --border: #cbd5e1;
       --ok: #059669;
       --ok-soft: #ecfdf5;
       --bad: #dc2626;
       --bad-soft: #fef2f2;
-      --r-lg: 16px;
-      --r-md: 12px;
-      --r-sm: 8px;
-      --sh-1: 0 2px 8px rgba(15, 23, 42, 0.05);
-      --sh-2: 0 12px 28px rgba(15, 23, 42, 0.08);
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -35,123 +29,196 @@
       font-family: "Segoe UI", Arial, sans-serif;
       background: var(--bg);
       color: var(--text);
-      line-height: 1.55;
+      line-height: 1.5;
       min-height: 100vh;
     }
 
-    .topbar {
-      background: var(--surface);
+    header {
+      background: var(--card);
       border-bottom: 1px solid var(--border);
-      padding: 12px 20px;
+      padding: 12px 18px;
       display: flex;
       justify-content: space-between;
       align-items: center;
       position: sticky;
       top: 0;
       z-index: 50;
-      box-shadow: var(--sh-1);
     }
 
-    .topbar-left { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
-    .topbar-right { display: flex; align-items: center; gap: 10px; }
+    .h-left { display: flex; align-items: center; gap: 10px; }
 
-    .brand-logo {
-      width: 34px; height: 34px; border-radius: 9px;
+    .z-box {
+      width: 34px;
+      height: 34px;
+      border-radius: 8px;
       background: linear-gradient(135deg, var(--primary), var(--primary-2));
-      color: #fff; font-weight: 800; font-size: 1rem;
-      display: flex; align-items: center; justify-content: center;
+      color: #fff;
+      font-weight: 800;
+      font-size: 1rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
     }
 
     .menu-wrap { position: relative; }
 
     .menu-btn {
-      width: 38px; height: 36px; border-radius: var(--r-sm);
-      border: 1px solid var(--border-2); background: var(--surface);
-      color: var(--text); font-size: 1.15rem; cursor: pointer;
+      width: 38px;
+      height: 36px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+      font-size: 1.15rem;
+      cursor: pointer;
     }
 
-    .menu-btn:hover { background: var(--surface-hover); }
-
     .menu-drawer {
-      display: none; position: absolute; right: 0; top: 44px;
-      width: 265px; background: var(--surface); border: 1px solid var(--border);
-      border-radius: var(--r-md); padding: 12px; box-shadow: var(--sh-2);
-      flex-direction: column; gap: 8px; z-index: 70;
+      display: none;
+      position: absolute;
+      right: 0;
+      top: 44px;
+      width: 260px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px;
+      box-shadow: 0 10px 25px rgba(15, 23, 42, 0.14);
+      flex-direction: column;
+      gap: 7px;
+      z-index: 80;
     }
 
     .menu-drawer.open { display: flex; }
 
-    .sticky-exam-bar {
-      display: none; position: sticky; top: 60px; z-index: 45;
-      background: var(--surface); border-bottom: 2px solid var(--primary-2);
-      padding: 10px 20px; box-shadow: var(--sh-2);
+    .sticky-exam {
+      display: none;
+      position: sticky;
+      top: 59px;
+      z-index: 45;
+      background: var(--card);
+      border-bottom: 2px solid var(--primary-2);
+      padding: 10px 18px;
+      box-shadow: 0 6px 18px rgba(15, 23, 42, 0.1);
     }
 
-    .sticky-exam-bar.active { display: block; }
+    .sticky-exam.active { display: block; }
 
     .sticky-inner {
-      max-width: 1140px; margin: 0 auto;
-      display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;
+      max-width: 1120px;
+      margin: 0 auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
     }
 
     .timer-box {
-      font-size: 1.9rem; font-weight: 800; color: var(--primary);
-      background: var(--primary-soft); border: 2px solid var(--primary-2);
-      padding: 4px 16px; border-radius: 10px; font-variant-numeric: tabular-nums;
+      font-size: 1.85rem;
+      font-weight: 800;
+      color: var(--primary);
+      background: var(--primary-soft);
+      border: 2px solid var(--primary-2);
+      padding: 3px 16px;
+      border-radius: 10px;
+      font-variant-numeric: tabular-nums;
     }
 
-    .timer-box.low { color: var(--bad); background: var(--bad-soft); border-color: var(--bad); }
-
-    .container { max-width: 1140px; margin: 20px auto; padding: 0 16px 100px; }
-
-    .home-hero-tab {
-      width: 100%; padding: 15px 20px; border-radius: var(--r-lg);
-      border: none; background: linear-gradient(135deg, var(--primary), var(--primary-2));
-      color: #fff; font-size: 1.12rem; font-weight: 800; cursor: pointer;
-      display: flex; justify-content: space-between; align-items: center;
-      box-shadow: 0 8px 20px rgba(37, 99, 235, 0.2); margin-bottom: 18px; font-family: inherit;
+    .timer-box.low {
+      color: var(--bad);
+      background: var(--bad-soft);
+      border-color: var(--bad);
     }
 
-    .home-hero-tab:hover { filter: brightness(1.04); }
+    .wrap { max-width: 1120px; margin: 20px auto; padding: 0 16px 90px; }
+
+    .exam-big-btn {
+      width: 100%;
+      padding: 15px 20px;
+      border-radius: 14px;
+      border: none;
+      background: linear-gradient(135deg, var(--primary), var(--primary-2));
+      color: #fff;
+      font-size: 1.12rem;
+      font-weight: 800;
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 18px;
+      font-family: inherit;
+    }
+
+    .exam-big-btn:hover { filter: brightness(1.04); }
 
     .sub-grid {
-      display: grid; grid-template-columns: repeat(auto-fill, minmax(245px, 1fr)); gap: 14px;
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(245px, 1fr));
+      gap: 13px;
     }
 
     .sub-card {
-      background: var(--surface); border: 1px solid var(--border); border-radius: var(--r-md);
-      padding: 16px; cursor: pointer; display: flex; align-items: center; gap: 12px;
-      box-shadow: var(--sh-1); transition: 0.15s ease;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 15px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      transition: 0.15s ease;
     }
 
-    .sub-card:hover { transform: translateY(-2px); border-color: var(--primary-2); }
+    .sub-card:hover { border-color: var(--primary-2); background: var(--hover); }
 
     .sub-num {
-      width: 34px; height: 34px; border-radius: 9px; background: var(--primary-soft);
-      color: var(--primary); font-weight: 800; display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+      width: 34px;
+      height: 34px;
+      border-radius: 8px;
+      background: var(--primary-soft);
+      color: var(--primary);
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
     }
 
-    .sub-title { font-weight: 700; font-size: 0.98rem; }
+    .sub-name { font-weight: 700; font-size: 0.98rem; }
 
     .card {
-      background: var(--surface); border: 1px solid var(--border); border-radius: var(--r-lg);
-      padding: 18px; box-shadow: var(--sh-1); margin-bottom: 16px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px;
+      margin-bottom: 16px;
     }
-
-    .sec-title { font-size: 1.08rem; font-weight: 700; margin-bottom: 10px; }
 
     .btn {
-      padding: 8px 14px; border-radius: var(--r-sm); border: 1px solid var(--border-2);
-      background: var(--surface); color: var(--text); font-weight: 600; font-size: 0.88rem;
-      cursor: pointer; font-family: inherit;
+      padding: 8px 14px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+      font-weight: 600;
+      font-size: 0.88rem;
+      cursor: pointer;
+      font-family: inherit;
     }
 
-    .btn:hover { background: var(--surface-hover); }
+    .btn:hover { background: var(--soft); }
     .btn-p { background: var(--primary-2); border-color: var(--primary-2); color: #fff; }
     .btn-p:hover { background: var(--primary); }
     .btn-del {
-      padding: 5px 10px; border-radius: 7px; border: 1px solid #fecaca;
-      background: var(--bad-soft); color: var(--bad); font-weight: 600; font-size: 0.8rem; cursor: pointer;
+      padding: 5px 10px;
+      border-radius: 7px;
+      border: 1px solid #fca5a5;
+      background: var(--bad-soft);
+      color: var(--bad);
+      font-weight: 600;
+      font-size: 0.8rem;
+      cursor: pointer;
     }
 
     .row { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 12px; align-items: flex-end; }
@@ -159,40 +226,70 @@
     .lbl { font-size: 0.8rem; font-weight: 600; color: var(--muted); }
 
     input, select, textarea {
-      padding: 8px 11px; border-radius: var(--r-sm); border: 1px solid var(--border-2);
-      background: var(--surface-2); color: var(--text); font-size: 0.9rem; font-family: inherit;
+      padding: 8px 11px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--soft);
+      color: var(--text);
+      font-size: 0.9rem;
+      font-family: inherit;
     }
 
     .chip-wrap { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
     .chip {
-      display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px;
-      border-radius: 999px; background: var(--surface-2); border: 1px solid var(--border-2); font-size: 0.85rem; cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 11px;
+      border-radius: 999px;
+      background: var(--soft);
+      border: 1px solid var(--border);
+      font-size: 0.85rem;
+      cursor: pointer;
     }
 
-    .media-item {
-      border: 1px solid var(--border); border-radius: var(--r-md);
-      padding: 14px; background: var(--surface-2); margin-bottom: 12px;
+    .media-box {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px;
+      background: var(--soft);
+      margin-bottom: 12px;
     }
 
     .yt-frame {
-      width: 100%; aspect-ratio: 16 / 9; border: 0; border-radius: var(--r-sm); margin-top: 10px; background: #0f172a;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      border: 0;
+      border-radius: 8px;
+      margin-top: 10px;
+      background: #0f172a;
     }
 
-    .exam-layout { display: grid; grid-template-columns: 1fr 300px; gap: 16px; align-items: start; }
-    @media (max-width: 900px) { .exam-layout { grid-template-columns: 1fr; } }
+    .exam-grid { display: grid; grid-template-columns: 1fr 290px; gap: 16px; align-items: start; }
+    @media (max-width: 900px) { .exam-grid { grid-template-columns: 1fr; } }
 
     .q-card {
-      background: var(--surface); border: 1px solid var(--border); border-radius: var(--r-lg);
-      padding: 16px; margin-bottom: 12px; box-shadow: var(--sh-1);
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+      margin-bottom: 12px;
     }
 
     .q-card.fl { border: 2px solid var(--ok); background: var(--ok-soft); }
     .q-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; font-weight: 700; margin-bottom: 10px; }
 
     .opt-box {
-      padding: 9px 12px; border: 1px solid var(--border); border-radius: 9px;
-      background: var(--surface-2); margin-bottom: 7px; cursor: pointer;
-      display: flex; justify-content: space-between; align-items: center; gap: 8px;
+      padding: 9px 12px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: var(--soft);
+      margin-bottom: 7px;
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
     }
 
     .opt-box.picked { border-color: var(--primary-2); background: #dbeafe; font-weight: 700; }
@@ -200,70 +297,92 @@
     .opt-box.wrong-picked { border-color: var(--bad); background: #fee2e2; font-weight: 700; }
 
     .picked-tag {
-      font-size: 0.74rem; padding: 2px 8px; border-radius: 999px;
-      background: var(--primary); color: #fff; font-weight: 700; flex-shrink: 0;
+      font-size: 0.74rem;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--primary);
+      color: #fff;
+      font-weight: 700;
+      flex-shrink: 0;
     }
 
     .exp-box {
-      margin-top: 10px; padding: 11px; border-radius: 9px;
-      background: var(--surface-2); border-left: 4px solid var(--primary-2); font-size: 0.9rem;
+      margin-top: 10px;
+      padding: 11px;
+      border-radius: 8px;
+      background: var(--soft);
+      border-left: 4px solid var(--primary-2);
+      font-size: 0.9rem;
     }
 
-    .hist-item {
-      padding: 10px 12px; border-radius: 9px; border: 1px solid var(--border);
-      background: var(--surface-2); margin-bottom: 8px; font-size: 0.85rem;
+    .hist-box {
+      padding: 10px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--soft);
+      margin-bottom: 8px;
+      font-size: 0.85rem;
     }
 
     .muted { color: var(--muted); font-size: 0.86rem; }
 
     .modal-bg {
-      display: none; position: fixed; inset: 0; background: rgba(15, 23, 42, 0.48);
-      align-items: center; justify-content: center; z-index: 90; padding: 16px;
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.5);
+      align-items: center;
+      justify-content: center;
+      z-index: 95;
+      padding: 16px;
     }
 
     .modal-bg.open { display: flex; }
 
     .modal-box {
-      width: 100%; max-width: 680px; max-height: 88vh; overflow-y: auto;
-      background: var(--surface); border: 1px solid var(--border); border-radius: var(--r-lg);
-      padding: 20px; box-shadow: var(--sh-2);
+      width: 100%;
+      max-width: 680px;
+      max-height: 88vh;
+      overflow-y: auto;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 20px;
     }
   </style>
 </head>
 <body>
-  <header class="topbar">
-    <div class="topbar-left">
+  <header>
+    <div class="h-left">
       <button id="goHomeBtn" class="btn" style="display:none;">← সব সাবজেক্ট</button>
-      <div class="brand-logo">Z</div>
+      <div class="z-box">Z</div>
       <strong style="font-size:1.08rem;">BCS Study Hub</strong>
     </div>
 
-    <div class="topbar-right">
-      <div class="menu-wrap">
-        <button id="menuToggleBtn" class="menu-btn" aria-label="Menu">☰</button>
-        <div id="menuDrawer" class="menu-drawer">
-          <button id="mAddSubBtn" class="btn btn-p">+ Subject Add</button>
-          <button id="mSourceBtn" class="btn">Source Upload (≤120MB)</button>
-          <button id="mMcqMakeBtn" class="btn">MCQ Making</button>
-          <button id="mQBankBtn" class="btn">Question Bank</button>
-          <hr style="border:none; border-top:1px solid var(--border);" />
-          <button id="mConnectDriveBtn" class="btn">Google Drive Connect</button>
-          <button id="mSyncNowBtn" class="btn">Drive Sync Now</button>
-          <button id="mApiKeyBtn" class="btn">API Key সেটআপ</button>
-          <hr style="border:none; border-top:1px solid var(--border);" />
-          <button id="mLogoutBtn" class="btn btn-del" style="width:100%; padding:8px;">Logout</button>
-        </div>
+    <div class="menu-wrap">
+      <button id="menuToggleBtn" class="menu-btn" aria-label="Menu">☰</button>
+      <div id="menuDrawer" class="menu-drawer">
+        <button id="mAddSubBtn" class="btn btn-p">+ Subject Add</button>
+        <button id="mSourceBtn" class="btn">Source Upload (≤120MB)</button>
+        <button id="mMcqMakeBtn" class="btn">MCQ Making</button>
+        <button id="mQBankBtn" class="btn">Question Bank</button>
+        <hr style="border:none;border-top:1px solid var(--border);" />
+        <button id="mConnectDriveBtn" class="btn">Google Drive Connect</button>
+        <button id="mSyncNowBtn" class="btn">Drive Sync Now</button>
+        <button id="mApiKeyBtn" class="btn">API Key সেটআপ</button>
+        <hr style="border:none;border-top:1px solid var(--border);" />
+        <button id="mLogoutBtn" class="btn btn-del" style="width:100%;padding:8px;">Logout</button>
       </div>
     </div>
   </header>
 
-  <div id="stickyExamBar" class="sticky-exam-bar">
+  <div id="stickyExamBar" class="sticky-exam">
     <div class="sticky-inner">
       <div>
         <strong id="liveExamTitle">Live Exam</strong>
         <div id="liveExamMeta" class="muted"></div>
       </div>
-      <div style="display:flex; align-items:center; gap:10px;">
+      <div style="display:flex;align-items:center;gap:10px;">
         <div id="liveTimer" class="timer-box">10:00</div>
         <button id="stickySubmitBtn" class="btn btn-p">Submit Exam</button>
         <button id="exitExamBtn" class="btn">বন্ধ</button>
@@ -271,19 +390,18 @@
     </div>
   </div>
 
-  <main class="container">
+  <main class="wrap">
     <section id="homeView">
-      <button id="openExamTabBtn" class="home-hero-tab">
+      <button id="openExamTabBtn" class="exam-big-btn">
         <span>Exam</span>
         <span>→</span>
       </button>
-
       <div id="subjectsGrid" class="sub-grid"></div>
     </section>
 
     <section id="subjectView" style="display:none;">
       <div class="card">
-        <h2 id="curSubHeading" style="font-size:1.3rem; margin-bottom:6px;"></h2>
+        <h2 id="curSubHeading" style="font-size:1.3rem;margin-bottom:6px;"></h2>
         <div class="muted" style="margin-bottom:12px;">সিরিয়াল YouTube ভিডিও ক্লাস ও PDF নোটস ব্রাউজারেই দেখুন</div>
 
         <div class="row">
@@ -291,11 +409,11 @@
             <label class="lbl">সিরিয়াল নং</label>
             <input id="clsSerialInput" type="number" min="1" value="1" style="width:90px;" />
           </div>
-          <div class="fg" style="flex:1; min-width:160px;">
+          <div class="fg" style="flex:1;min-width:160px;">
             <label class="lbl">ক্লাস / টপিকের শিরোনাম</label>
             <input id="clsTitleInput" type="text" placeholder="যেমন: লেকচার ১ — ব্যাকরণ" />
           </div>
-          <div class="fg" style="flex:1; min-width:210px;">
+          <div class="fg" style="flex:1;min-width:210px;">
             <label class="lbl">YouTube ভিডিও লিংক</label>
             <input id="clsYtInput" type="text" placeholder="https://youtu.be/... বা watch?v=..." />
           </div>
@@ -312,7 +430,7 @@
 
     <section id="examView" style="display:none;">
       <div class="card">
-        <h2 style="font-size:1.25rem; margin-bottom:10px;">Exam সেটআপ (শুধু সংরক্ষিত সোর্সের MCQ দিয়ে)</h2>
+        <h2 style="font-size:1.25rem;margin-bottom:10px;">Exam সেটআপ (শুধু সংরক্ষিত সোর্সের MCQ দিয়ে)</h2>
 
         <div class="lbl" style="margin-bottom:6px;">সাবজেক্ট নির্বাচন করুন (একাধিক বা সব সিলেক্ট করতে পারেন):</div>
         <div id="examSubChips" class="chip-wrap"></div>
@@ -334,10 +452,10 @@
         <div id="examSetupMsg" class="muted"></div>
       </div>
 
-      <div class="exam-layout">
+      <div class="exam-grid">
         <div id="examPaperArea"></div>
         <aside class="card">
-          <h3 class="sec-title">Result History</h3>
+          <h3 style="font-size:1.05rem;margin-bottom:10px;">Result History</h3>
           <div id="resultHistoryList"></div>
         </aside>
       </div>
@@ -346,8 +464,8 @@
 
   <div id="toolModal" class="modal-bg">
     <div class="modal-box">
-      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px;">
-        <h3 id="toolModalTitle" class="sec-title" style="margin:0;"></h3>
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
+        <h3 id="toolModalTitle" style="font-size:1.08rem;margin:0;"></h3>
         <button id="closeToolModalBtn" class="btn">✕ বন্ধ</button>
       </div>
       <div id="toolModalBody"></div>
@@ -355,834 +473,982 @@
   </div>
 
   <script>
-    (function () {
-      var DEFAULT_SUBJECTS = [
-        { num: 1, name: "বাংলা ভাষা ও সাহিত্য" },
-        { num: 2, name: "ইংরেজি ভাষা ও সাহিত্য" },
-        { num: 3, name: "বাংলাদেশ বিষয়াবলি" },
-        { num: 4, name: "আন্তর্জাতিক বিষয়াবলি" },
-        { num: 5, name: "গাণিতিক যুক্তি" },
-        { num: 6, name: "সাধারণ বিজ্ঞান" },
-        { num: 7, name: "কম্পিউটার ও তথ্যপ্রযুক্তি" },
-        { num: 8, name: "মানসিক দক্ষতা" },
-        { num: 9, name: "নৈতিকতা, মূল্যবোধ ও সুশাসন" },
-        { num: 10, name: "ভূগোল, পরিবেশ ও দুর্যোগ ব্যবস্থাপনা" }
-      ];
+    var DEFAULT_SUBJECTS = [
+      { num: 1, name: "বাংলা ভাষা ও সাহিত্য" },
+      { num: 2, name: "ইংরেজি ভাষা ও সাহিত্য" },
+      { num: 3, name: "বাংলাদেশ বিষয়াবলি" },
+      { num: 4, name: "আন্তর্জাতিক বিষয়াবলি" },
+      { num: 5, name: "গাণিতিক যুক্তি" },
+      { num: 6, name: "সাধারণ বিজ্ঞান" },
+      { num: 7, name: "কম্পিউটার ও তথ্যপ্রযুক্তি" },
+      { num: 8, name: "মানসিক দক্ষতা" },
+      { num: 9, name: "নৈতিকতা, মূল্যবোধ ও সুশাসন" },
+      { num: 10, name: "ভূগোল, পরিবেশ ও দুর্যোগ ব্যবস্থাপনা" }
+    ];
 
-      var MAX_FILE_BYTES = 120 * 1024 * 1024;
-      var GEMINI_MODEL = "gemini-3.5-flash-lite";
-      var DEFAULT_CLIENT_ID = "973564775335-0qo8atg6tiiboum7pb15udocv59e4ns8.apps.googleusercontent.com";
-      var DRIVE_SCOPE = "https://www.googleapis.com/auth/drive.file";
-      var DRIVE_FILE_NAME = "bcs_study_hub_sync_data.json";
-      var API_KEY_STORAGE = "BCS_STUDY_HUB_API_KEY_V6";
-      var CLIENT_ID_STORAGE = "BCS_STUDY_HUB_CLIENT_ID_V6";
+    var MAX_FILE_BYTES = 120 * 1024 * 1024;
+    var GEMINI_MODEL = "gemini-3.5-flash-lite";
+    var DEFAULT_CLIENT_ID = "973564775335-0qo8atg6tiiboum7pb15udocv59e4ns8.apps.googleusercontent.com";
+    var DRIVE_SCOPE = "https://www.googleapis.com/auth/drive.file";
+    var DRIVE_FILE_NAME = "bcs_study_hub_sync_data.json";
+    var API_KEY_STORAGE = "BCS_STUDY_HUB_API_KEY_V7";
+    var CLIENT_ID_STORAGE = "BCS_STUDY_HUB_CLIENT_ID_V7";
 
-      function createEmptyDb() {
-        return {
-          subjects: DEFAULT_SUBJECTS.map(function (item) {
-            return { num: item.num, name: item.name };
-          }),
-          sources: [],
-          mcqs: [],
-          classes: [],
-          results: []
-        };
-      }
-
-      function readStored(key, fallback) {
-        try {
-          var v = localStorage.getItem(key);
-          return v !== null ? v : fallback;
-        } catch (_) {
-          return fallback;
-        }
-      }
-
-      function writeStored(key, val) {
-        try {
-          localStorage.setItem(key, val);
-        } catch (_) {}
-      }
-
-      var state = {
-        isSynced: false,
-        googleToken: "",
-        tokenClient: null,
-        driveFileId: "",
-        apiKey: readStored(API_KEY_STORAGE, ""),
-        clientId: readStored(CLIENT_ID_STORAGE, DEFAULT_CLIENT_ID),
-        db: createEmptyDb(),
-        currentSubName: "",
-        activeExam: null,
-        lastExamView: null
+    function createEmptyDb() {
+      return {
+        subjects: DEFAULT_SUBJECTS.map(function (item) {
+          return { num: item.num, name: item.name };
+        }),
+        sources: [],
+        mcqs: [],
+        classes: [],
+        results: []
       };
+    }
 
-      function requireDriveSyncOrAlert() {
-        if (!state.isSynced || !state.googleToken) {
-          alert("আগে ৩-লাইন মেনু (☰) থেকে Google Drive Connect করুন। সিঙ্ক না হওয়া পর্যন্ত সংরক্ষিত ডাটা শো ও সেভ হবে না।");
-          return false;
-        }
-        return true;
+    function readStored(key, fallback) {
+      try {
+        var v = localStorage.getItem(key);
+        return v !== null ? v : fallback;
+      } catch (e) {
+        return fallback;
       }
+    }
 
-      function ensureGoogleGsiLoaded(cb) {
-        if (window.google && window.google.accounts && window.google.accounts.oauth2) {
-          cb();
-          return;
-        }
-        var existing = document.getElementById("gsiScriptTag");
-        if (existing) {
-          existing.addEventListener("load", cb, { once: true });
-          return;
-        }
-        var s = document.createElement("script");
-        s.id = "gsiScriptTag";
-        s.src = "https://accounts.google.com/gsi/client";
-        s.async = true;
-        s.defer = true;
-        s.onload = cb;
-        s.onerror = function () {
-          alert("Google Sign-In স্ক্রিপ্ট লোড করা যায়নি। ইন্টারনেট সংযোগ চেক করুন।");
-        };
-        document.head.appendChild(s);
+    function writeStored(key, val) {
+      try {
+        localStorage.setItem(key, val);
+      } catch (e) {}
+    }
+
+    var state = {
+      isSynced: false,
+      googleToken: "",
+      tokenClient: null,
+      driveFileId: "",
+      apiKey: readStored(API_KEY_STORAGE, ""),
+      clientId: readStored(CLIENT_ID_STORAGE, DEFAULT_CLIENT_ID),
+      db: createEmptyDb(),
+      currentSubName: "",
+      activeExam: null,
+      lastExamView: null
+    };
+
+    function requireDriveSyncOrAlert() {
+      if (!state.isSynced || !state.googleToken) {
+        alert("আগে ৩-লাইন মেনু (☰) থেকে Google Drive Connect করুন। সিঙ্ক না হওয়া পর্যন্ত সংরক্ষিত ডাটা শো ও সেভ হবে না।");
+        return false;
       }
+      return true;
+    }
 
-      function connectGoogleDrive() {
-        ensureGoogleGsiLoaded(function () {
-          if (!state.tokenClient) {
-            state.tokenClient = window.google.accounts.oauth2.initTokenClient({
-              client_id: state.clientId || DEFAULT_CLIENT_ID,
-              scope: DRIVE_SCOPE,
-              callback: function (resp) {
-                if (resp && resp.error) {
-                  alert("Google সংযোগ সম্পন্ন হয়নি: " + resp.error);
-                  return;
-                }
-                state.googleToken = resp.access_token;
-                state.isSynced = true;
-                pullFromDrive().then(function () {
-                  return autoUploadToDrive();
-                }).then(function () {
-                  refreshAllVisibleViews();
-                });
+    function ensureGoogleGsiLoaded(cb) {
+      if (window.google && window.google.accounts && window.google.accounts.oauth2) {
+        cb();
+        return;
+      }
+      var existing = document.getElementById("gsiScriptTag");
+      if (existing) {
+        existing.addEventListener("load", cb, { once: true });
+        return;
+      }
+      var s = document.createElement("script");
+      s.id = "gsiScriptTag";
+      s.src = "https://accounts.google.com/gsi/client";
+      s.async = true;
+      s.defer = true;
+      s.onload = cb;
+      s.onerror = function () {
+        alert("Google Sign-In স্ক্রিপ্ট লোড করা যায়নি। ইন্টারনেট সংযোগ চেক করুন।");
+      };
+      document.head.appendChild(s);
+    }
+
+    function connectGoogleDrive() {
+      ensureGoogleGsiLoaded(function () {
+        if (!state.tokenClient) {
+          state.tokenClient = window.google.accounts.oauth2.initTokenClient({
+            client_id: state.clientId || DEFAULT_CLIENT_ID,
+            scope: DRIVE_SCOPE,
+            callback: function (resp) {
+              if (resp && resp.error) {
+                alert("Google সংযোগ সম্পন্ন হয়নি: " + resp.error);
+                return;
               }
-            });
-          }
-          state.tokenClient.requestAccessToken({ prompt: "consent" });
-        });
-      }
-
-      function pullFromDrive() {
-        if (!state.googleToken) return Promise.resolve();
-        var q = encodeURIComponent("name='" + DRIVE_FILE_NAME + "' and trashed=false");
-        return fetch("https://www.googleapis.com/drive/v3/files?q=" + q + "&fields=files(id)", {
-          headers: { Authorization: "Bearer " + state.googleToken }
-        })
-          .then(function (res) { return res.json(); })
-          .then(function (data) {
-            if (!data.files || !data.files[0]) return null;
-            state.driveFileId = data.files[0].id;
-            return fetch("https://www.googleapis.com/drive/v3/files/" + state.driveFileId + "?alt=media", {
-              headers: { Authorization: "Bearer " + state.googleToken }
-            }).then(function (r) { return r.json(); });
-          })
-          .then(function (remote) {
-            if (remote && remote.db) {
-              state.db = {
-                subjects: Array.isArray(remote.db.subjects) && remote.db.subjects.length ? remote.db.subjects : createEmptyDb().subjects,
-                sources: Array.isArray(remote.db.sources) ? remote.db.sources : [],
-                mcqs: Array.isArray(remote.db.mcqs) ? remote.db.mcqs : [],
-                classes: Array.isArray(remote.db.classes) ? remote.db.classes : [],
-                results: Array.isArray(remote.db.results) ? remote.db.results : []
-              };
+              state.googleToken = resp.access_token;
+              state.isSynced = true;
+              pullFromDrive().then(function () {
+                return autoUploadToDrive();
+              }).then(function () {
+                refreshAllVisibleViews();
+              });
             }
+          });
+        }
+        state.tokenClient.requestAccessToken({ prompt: "consent" });
+      });
+    }
+
+    function pullFromDrive() {
+      if (!state.googleToken) return Promise.resolve();
+      var q = encodeURIComponent("name='" + DRIVE_FILE_NAME + "' and trashed=false");
+      return fetch("https://www.googleapis.com/drive/v3/files?q=" + q + "&fields=files(id)", {
+        headers: { Authorization: "Bearer " + state.googleToken }
+      })
+        .then(function (res) { return res.json(); })
+        .then(function (data) {
+          if (!data.files || !data.files[0]) return null;
+          state.driveFileId = data.files[0].id;
+          return fetch("https://www.googleapis.com/drive/v3/files/" + state.driveFileId + "?alt=media", {
+            headers: { Authorization: "Bearer " + state.googleToken }
+          }).then(function (r) { return r.json(); });
+        })
+        .then(function (remote) {
+          if (remote && remote.db) {
+            state.db = {
+              subjects: Array.isArray(remote.db.subjects) && remote.db.subjects.length ? remote.db.subjects : createEmptyDb().subjects,
+              sources: Array.isArray(remote.db.sources) ? remote.db.sources : [],
+              mcqs: Array.isArray(remote.db.mcqs) ? remote.db.mcqs : [],
+              classes: Array.isArray(remote.db.classes) ? remote.db.classes : [],
+              results: Array.isArray(remote.db.results) ? remote.db.results : []
+            };
+          }
+        })
+        .catch(function () {});
+    }
+
+    function autoUploadToDrive() {
+      if (!state.googleToken || !state.isSynced) return Promise.resolve();
+      var payload = JSON.stringify({
+        updatedAt: new Date().toISOString(),
+        db: {
+          subjects: state.db.subjects,
+          sources: state.db.sources.map(function (s) {
+            return {
+              id: s.id,
+              subject: s.subject,
+              topic: s.topic,
+              name: s.name,
+              size: s.size,
+              text: (s.text || "").slice(0, 120000),
+              pdfName: s.pdfName || ""
+            };
+          }),
+          mcqs: state.db.mcqs,
+          classes: state.db.classes.map(function (c) {
+            return {
+              id: c.id,
+              subject: c.subject,
+              serial: c.serial,
+              title: c.title,
+              ytUrl: c.ytUrl,
+              pdfName: c.pdfName || ""
+            };
+          }),
+          results: state.db.results
+        }
+      }, null, 2);
+
+      if (!state.driveFileId) {
+        var fd = new FormData();
+        fd.append("metadata", new Blob([JSON.stringify({ name: DRIVE_FILE_NAME, mimeType: "application/json" })], { type: "application/json" }));
+        fd.append("file", new Blob([payload], { type: "application/json" }));
+        return fetch("https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart&fields=id", {
+          method: "POST",
+          headers: { Authorization: "Bearer " + state.googleToken },
+          body: fd
+        })
+          .then(function (r) { return r.json(); })
+          .then(function (created) {
+            if (created && created.id) state.driveFileId = created.id;
           })
           .catch(function () {});
       }
 
-      function autoUploadToDrive() {
-        if (!state.googleToken || !state.isSynced) return Promise.resolve();
-        var payload = JSON.stringify({
-          updatedAt: new Date().toISOString(),
-          db: {
-            subjects: state.db.subjects,
-            sources: state.db.sources.map(function (s) {
-              return {
-                id: s.id,
-                subject: s.subject,
-                topic: s.topic,
-                name: s.name,
-                size: s.size,
-                text: (s.text || "").slice(0, 120000),
-                pdfName: s.pdfName || ""
-              };
-            }),
-            mcqs: state.db.mcqs,
-            classes: state.db.classes.map(function (c) {
-              return {
-                id: c.id,
-                subject: c.subject,
-                serial: c.serial,
-                title: c.title,
-                ytUrl: c.ytUrl,
-                pdfName: c.pdfName || ""
-              };
-            }),
-            results: state.db.results
-          }
-        }, null, 2);
+      return fetch("https://www.googleapis.com/upload/drive/v3/files/" + state.driveFileId + "?uploadType=media", {
+        method: "PATCH",
+        headers: { Authorization: "Bearer " + state.googleToken, "Content-Type": "application/json" },
+        body: payload
+      }).catch(function () {});
+    }
 
-        if (!state.driveFileId) {
-          var fd = new FormData();
-          fd.append("metadata", new Blob([JSON.stringify({ name: DRIVE_FILE_NAME, mimeType: "application/json" })], { type: "application/json" }));
-          fd.append("file", new Blob([payload], { type: "application/json" }));
-          return fetch("https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart&fields=id", {
-            method: "POST",
-            headers: { Authorization: "Bearer " + state.googleToken },
-            body: fd
-          })
-            .then(function (r) { return r.json(); })
-            .then(function (created) {
-              if (created && created.id) state.driveFileId = created.id;
-            })
-            .catch(function () {});
-        }
+    function logoutDriveSession() {
+      if (state.activeExam && state.activeExam.timerId) clearInterval(state.activeExam.timerId);
+      state.activeExam = null;
+      state.lastExamView = null;
+      document.getElementById("stickyExamBar").classList.remove("active");
+      document.getElementById("examPaperArea").innerHTML = "";
 
-        return fetch("https://www.googleapis.com/upload/drive/v3/files/" + state.driveFileId + "?uploadType=media", {
-          method: "PATCH",
-          headers: { Authorization: "Bearer " + state.googleToken, "Content-Type": "application/json" },
-          body: payload
-        }).catch(function () {});
+      var tokenToRevoke = state.googleToken;
+      state.googleToken = "";
+      state.driveFileId = "";
+      state.isSynced = false;
+      state.db = createEmptyDb();
+      refreshAllVisibleViews();
+
+      if (tokenToRevoke && window.google && window.google.accounts && window.google.accounts.oauth2 && window.google.accounts.oauth2.revoke) {
+        try { window.google.accounts.oauth2.revoke(tokenToRevoke, function () {}); } catch (e) {}
+      }
+      alert("Logout সম্পন্ন হয়েছে! Google Drive সংযোগ বিচ্ছিন্ন করা হয়েছে এবং ডাটা হাইড রাখা হয়েছে।");
+    }
+
+    function hideAllMainViews() {
+      document.getElementById("homeView").style.display = "none";
+      document.getElementById("subjectView").style.display = "none";
+      document.getElementById("examView").style.display = "none";
+    }
+
+    function showHome() {
+      hideAllMainViews();
+      state.currentSubName = "";
+      document.getElementById("homeView").style.display = "block";
+      document.getElementById("goHomeBtn").style.display = "none";
+      renderHome();
+    }
+
+    function renderHome() {
+      var grid = document.getElementById("subjectsGrid");
+      if (!grid) return;
+      grid.innerHTML = "";
+      var sorted = state.db.subjects.slice().sort(function (a, b) {
+        return Number(a.num) - Number(b.num);
+      });
+      sorted.forEach(function (s) {
+        var card = document.createElement("div");
+        card.className = "sub-card";
+        card.innerHTML = '<div class="sub-num">' + s.num + '</div><div class="sub-name">' + s.name + "</div>";
+        card.onclick = function () { openSubjectPage(s.name); };
+        grid.appendChild(card);
+      });
+    }
+
+    function extractYoutubeId(url) {
+      if (!url) return "";
+      var m = url.match(/(?:youtu\.be\/|v=|\/embed\/|\/shorts\/)([A-Za-z0-9_-]{6,})/);
+      return m ? m[1] : "";
+    }
+
+    function openSubjectPage(subName) {
+      hideAllMainViews();
+      state.currentSubName = subName;
+      document.getElementById("subjectView").style.display = "block";
+      document.getElementById("goHomeBtn").style.display = "inline-block";
+      document.getElementById("curSubHeading").textContent = subName;
+      renderSubjectClasses(subName);
+    }
+
+    function renderSubjectClasses(subName) {
+      var box = document.getElementById("classSerialList");
+      box.innerHTML = "";
+      if (!state.isSynced) {
+        box.innerHTML = '<div class="card muted">Google Drive সংযুক্ত না করা পর্যন্ত এই সাবজেক্টের সংরক্ষিত ক্লাস শো করবে না।</div>';
+        return;
       }
 
-      function logoutDriveSession() {
-        if (state.activeExam && state.activeExam.timerId) clearInterval(state.activeExam.timerId);
-        state.activeExam = null;
-        state.lastExamView = null;
-        document.getElementById("stickyExamBar").classList.remove("active");
-        document.getElementById("examPaperArea").innerHTML = "";
+      var list = state.db.classes
+        .filter(function (c) { return c.subject === subName; })
+        .sort(function (a, b) { return Number(a.serial) - Number(b.serial); });
 
-        var tokenToRevoke = state.googleToken;
-        state.googleToken = "";
-        state.driveFileId = "";
-        state.isSynced = false;
-        state.db = createEmptyDb();
-        refreshAllVisibleViews();
-
-        if (tokenToRevoke && window.google && window.google.accounts && window.google.accounts.oauth2 && window.google.accounts.oauth2.revoke) {
-          try { window.google.accounts.oauth2.revoke(tokenToRevoke, function () {}); } catch (_) {}
-        }
-        alert("Logout সম্পন্ন হয়েছে! Google Drive সংযোগ বিচ্ছিন্ন করা হয়েছে এবং ডাটা হাইড রাখা হয়েছে।");
+      if (!list.length) {
+        box.innerHTML = '<div class="card muted">এই সাবজেক্টে এখনো কোনো সিরিয়াল ভিডিও বা PDF যুক্ত করা হয়নি।</div>';
+        return;
       }
 
-      function hideAllMainViews() {
-        document.getElementById("homeView").style.display = "none";
-        document.getElementById("subjectView").style.display = "none";
-        document.getElementById("examView").style.display = "none";
-      }
+      list.forEach(function (item) {
+        var ytId = extractYoutubeId(item.ytUrl);
+        var div = document.createElement("div");
+        div.className = "media-box";
+        div.innerHTML =
+          '<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;">' +
+          "<div><strong>#" + item.serial + " — " + (item.title || "ক্লাস") + "</strong></div>" +
+          '<button class="btn-del" data-del-cls="' + item.id + '">মুছুন</button>' +
+          "</div>" +
+          (item.pdfName ? '<div class="muted" style="margin-top:6px;">📄 PDF: ' + item.pdfName + (item.pdfUrl ? ' — <a href="' + item.pdfUrl + '" target="_blank">ব্রাউজারে PDF খুলুন</a>' : "") + "</div>" : "") +
+          (ytId ? '<iframe class="yt-frame" src="https://www.youtube.com/embed/' + ytId + '" allowfullscreen></iframe>' : (item.ytUrl ? '<div style="margin-top:8px;"><a href="' + item.ytUrl + '" target="_blank">YouTube লিংক খুলুন</a></div>' : ""));
 
-      function showHome() {
-        hideAllMainViews();
-        state.currentSubName = "";
-        document.getElementById("homeView").style.display = "block";
-        document.getElementById("goHomeBtn").style.display = "none";
-        renderHome();
-      }
-
-      function renderHome() {
-        var grid = document.getElementById("subjectsGrid");
-        if (!grid) return;
-        grid.innerHTML = "";
-        var sorted = state.db.subjects.slice().sort(function (a, b) {
-          return Number(a.num) - Number(b.num);
-        });
-        sorted.forEach(function (s) {
-          var card = document.createElement("div");
-          card.className = "sub-card";
-          card.innerHTML = '<div class="sub-num">' + s.num + '</div><div class="sub-title">' + s.name + "</div>";
-          card.onclick = function () { openSubjectPage(s.name); };
-          grid.appendChild(card);
-        });
-      }
-
-      function extractYoutubeId(url) {
-        if (!url) return "";
-        var m = url.match(/(?:youtu\.be\/|v=|\/embed\/|\/shorts\/)([A-Za-z0-9_-]{6,})/);
-        return m ? m[1] : "";
-      }
-
-      function openSubjectPage(subName) {
-        hideAllMainViews();
-        state.currentSubName = subName;
-        document.getElementById("subjectView").style.display = "block";
-        document.getElementById("goHomeBtn").style.display = "inline-block";
-        document.getElementById("curSubHeading").textContent = subName;
-        renderSubjectClasses(subName);
-      }
-
-      function renderSubjectClasses(subName) {
-        var box = document.getElementById("classSerialList");
-        box.innerHTML = "";
-        if (!state.isSynced) {
-          box.innerHTML = '<div class="card muted">Google Drive সংযুক্ত না করা পর্যন্ত এই সাবজেক্টের সংরক্ষিত ক্লাস শো করবে না।</div>';
-          return;
-        }
-
-        var list = state.db.classes
-          .filter(function (c) { return c.subject === subName; })
-          .sort(function (a, b) { return Number(a.serial) - Number(b.serial); });
-
-        if (!list.length) {
-          box.innerHTML = '<div class="card muted">এই সাবজেক্টে এখনো কোনো সিরিয়াল ভিডিও বা PDF যুক্ত করা হয়নি।</div>';
-          return;
-        }
-
-        list.forEach(function (item) {
-          var ytId = extractYoutubeId(item.ytUrl);
-          var div = document.createElement("div");
-          div.className = "media-item";
-          div.innerHTML =
-            '<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;">' +
-            "<div><strong>#" + item.serial + " — " + (item.title || "ক্লাস") + "</strong></div>" +
-            '<button class="btn-del" data-del-cls="' + item.id + '">মুছুন</button>' +
-            "</div>" +
-            (item.pdfName ? '<div class="muted" style="margin-top:6px;">📄 PDF: ' + item.pdfName + (item.pdfUrl ? ' — <a href="' + item.pdfUrl + '" target="_blank">ব্রাউজারে PDF খুলুন</a>' : "") + "</div>" : "") +
-            (ytId ? '<iframe class="yt-frame" src="https://www.youtube.com/embed/' + ytId + '" allowfullscreen></iframe>' : (item.ytUrl ? '<div style="margin-top:8px;"><a href="' + item.ytUrl + '" target="_blank">YouTube লিংক খুলুন</a></div>' : ""));
-
-          div.querySelector("[data-del-cls]").onclick = function () {
-            state.db.classes = state.db.classes.filter(function (x) { return x.id !== item.id; });
-            renderSubjectClasses(subName);
-            autoUploadToDrive();
-          };
-          box.appendChild(div);
-        });
-      }
-
-      function openExamSection() {
-        hideAllMainViews();
-        document.getElementById("examView").style.display = "block";
-        document.getElementById("goHomeBtn").style.display = "inline-block";
-        renderExamSetup();
-        renderResultHistory();
-        if (state.isSynced && state.lastExamView) {
-          renderExamQuestions(state.lastExamView, true);
-        } else {
-          document.getElementById("examPaperArea").innerHTML = "";
-        }
-      }
-
-      function renderExamSetup() {
-        var subWrap = document.getElementById("examSubChips");
-        subWrap.innerHTML = state.db.subjects
-          .map(function (s) {
-            return '<label class="chip"><input type="checkbox" class="ex-sub-cb" value="' + s.name + '" checked /> <span>' + s.num + ". " + s.name + "</span></label>";
-          })
-          .join("");
-
-        var refreshTopics = function () {
-          if (!state.isSynced) {
-            document.getElementById("examTopicChips").innerHTML = '<span class="muted">Google Drive সংযুক্ত করলে সংরক্ষিত টপিক ও MCQ দেখা যাবে।</span>';
-            return;
-          }
-          var selectedSubs = Array.prototype.slice.call(document.querySelectorAll(".ex-sub-cb:checked")).map(function (c) { return c.value; });
-          var topicMap = {};
-          state.db.mcqs.forEach(function (m) {
-            if (selectedSubs.indexOf(m.subject) !== -1) {
-              topicMap[m.topic || "সাধারণ টপিক"] = true;
-            }
-          });
-          var topics = Object.keys(topicMap);
-          var tWrap = document.getElementById("examTopicChips");
-          tWrap.innerHTML = topics.length
-            ? topics.map(function (t) { return '<label class="chip"><input type="checkbox" class="ex-top-cb" value="' + t + '" checked /> <span>' + t + "</span></label>"; }).join("")
-            : '<span class="muted">নির্বাচিত সাবজেক্টের সোর্স থেকে এখনো কোনো MCQ তৈরি করা হয়নি।</span>';
+        div.querySelector("[data-del-cls]").onclick = function () {
+          state.db.classes = state.db.classes.filter(function (x) { return x.id !== item.id; });
+          renderSubjectClasses(subName);
+          autoUploadToDrive();
         };
+        box.appendChild(div);
+      });
+    }
 
-        Array.prototype.forEach.call(subWrap.querySelectorAll(".ex-sub-cb"), function (cb) {
-          cb.addEventListener("change", refreshTopics);
-        });
-        refreshTopics();
+    function openExamSection() {
+      hideAllMainViews();
+      document.getElementById("examView").style.display = "block";
+      document.getElementById("goHomeBtn").style.display = "inline-block";
+      renderExamSetup();
+      renderResultHistory();
+      if (state.isSynced && state.lastExamView) {
+        renderExamQuestions(state.lastExamView, true);
+      } else {
+        document.getElementById("examPaperArea").innerHTML = "";
       }
+    }
 
-      function refreshAllVisibleViews() {
-        renderHome();
-        renderExamSetup();
-        renderResultHistory();
-        if (state.currentSubName) renderSubjectClasses(state.currentSubName);
-      }
+    function renderExamSetup() {
+      var subWrap = document.getElementById("examSubChips");
+      subWrap.innerHTML = state.db.subjects
+        .map(function (s) {
+          return '<label class="chip"><input type="checkbox" class="ex-sub-cb" value="' + s.name + '" checked /> <span>' + s.num + ". " + s.name + "</span></label>";
+        })
+        .join("");
 
-      function extractTextFromFile(file) {
-        if (file.size > MAX_FILE_BYTES) {
-          return Promise.reject(new Error('"' + file.name + '" ফাইলের সাইজ 120 MB-এর বেশি হতে পারবে না!'));
+      var refreshTopics = function () {
+        if (!state.isSynced) {
+          document.getElementById("examTopicChips").innerHTML = '<span class="muted">Google Drive সংযুক্ত করলে সংরক্ষিত টপিক ও MCQ দেখা যাবে।</span>';
+          return;
         }
-        var lower = file.name.toLowerCase();
-        if (file.type === "text/plain" || lower.indexOf(".txt") === lower.length - 4) {
-          return file.text().then(function (txt) { return txt.slice(0, 100000); });
-        }
-        return Promise.resolve("[Uploaded File: " + file.name + "]");
-      }
-
-      function generateBatchFromGemini(subjectName, topicName, askNow, sourceCorpus) {
-        var prompt = [
-          "তুমি একটি কঠোর নিয়ম মেনে চলা পরীক্ষক। নিচে দেওয়া SOURCE-এর ভেতরে থাকা তথ্য ছাড়া বাইরের কোনো সাধারণ জ্ঞান বা নিজস্ব তথ্য দিয়ে প্রশ্ন বানাবে না। SOURCE-এ যে তথ্য নেই তা থেকে প্রশ্ন করবে না।",
-          "বিষয়: " + subjectName + " | টপিক: " + (topicName || "SOURCE অনুযায়ী"),
-          "ঠিক " + askNow + "টি বহুনির্বাচনী (MCQ) প্রশ্ন তৈরি করো। শুধু নিচের JSON অ্যারে দাও:",
-          '[{"q":"","o":["","","",""],"a":0,"e":""}]',
-          "SOURCE:\n" + sourceCorpus
-        ].join("\n\n");
-
-        return fetch(
-          "https://generativelanguage.googleapis.com/v1beta/models/" + GEMINI_MODEL + ":generateContent?key=" + encodeURIComponent(state.apiKey),
-          {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }] })
+        var selectedSubs = Array.prototype.slice.call(document.querySelectorAll(".ex-sub-cb:checked")).map(function (c) { return c.value; });
+        var topicMap = {};
+        state.db.mcqs.forEach(function (m) {
+          if (selectedSubs.indexOf(m.subject) !== -1) {
+            topicMap[m.topic || "সাধারণ টপিক"] = true;
           }
-        )
-          .then(function (res) { return res.json(); })
-          .then(function (json) {
-            if (json.error) throw new Error(json.error.message);
-            var raw = ((json.candidates && json.candidates[0] && json.candidates[0].content && json.candidates[0].content.parts && json.candidates[0].content.parts[0] && json.candidates[0].content.parts[0].text) || "")
-              .replace(/```json|```/gi, "")
-              .trim();
-            var match = raw.match(/\[[\s\S]*\]/);
-            var batch = JSON.parse(match ? match[0] : raw);
-            return Array.isArray(batch) ? batch : [];
-          });
+        });
+        var topics = Object.keys(topicMap);
+        var tWrap = document.getElementById("examTopicChips");
+        tWrap.innerHTML = topics.length
+          ? topics.map(function (t) { return '<label class="chip"><input type="checkbox" class="ex-top-cb" value="' + t + '" checked /> <span>' + t + "</span></label>"; }).join("")
+          : '<span class="muted">নির্বাচিত সাবজেক্টের সোর্স থেকে এখনো কোনো MCQ তৈরি করা হয়নি।</span>';
+      };
+
+      Array.prototype.forEach.call(subWrap.querySelectorAll(".ex-sub-cb"), function (cb) {
+        cb.addEventListener("change", refreshTopics);
+      });
+      refreshTopics();
+    }
+
+    function refreshAllVisibleViews() {
+      renderHome();
+      renderExamSetup();
+      renderResultHistory();
+      if (state.currentSubName) renderSubjectClasses(state.currentSubName);
+    }
+
+    function extractTextFromFile(file) {
+      if (file.size > MAX_FILE_BYTES) {
+        return Promise.reject(new Error('"' + file.name + '" ফাইলের সাইজ 120 MB-এর বেশি হতে পারবে না!'));
+      }
+      var lower = file.name.toLowerCase();
+      if (file.type === "text/plain" || lower.indexOf(".txt") === lower.length - 4) {
+        return file.text().then(function (txt) { return txt.slice(0, 100000); });
+      }
+      return Promise.resolve("[Uploaded File: " + file.name + "]");
+    }
+
+    function generateBatchFromGemini(subjectName, topicName, askNow, sourceCorpus) {
+      var prompt = [
+        "তুমি একটি কঠোর নিয়ম মেনে চলা পরীক্ষক। নিচে দেওয়া SOURCE-এর ভেতরে থাকা তথ্য ছাড়া বাইরের কোনো সাধারণ জ্ঞান বা নিজস্ব তথ্য দিয়ে প্রশ্ন বানাবে না। SOURCE-এ যে তথ্য নেই তা থেকে প্রশ্ন করবে না।",
+        "বিষয়: " + subjectName + " | টপিক: " + (topicName || "SOURCE অনুযায়ী"),
+        "ঠিক " + askNow + "টি বহুনির্বাচনী (MCQ) প্রশ্ন তৈরি করো। শুধু নিচের JSON অ্যারে দাও:",
+        '[{"q":"","o":["","","",""],"a":0,"e":""}]',
+        "SOURCE:\n" + sourceCorpus
+      ].join("\n\n");
+
+      return fetch(
+        "https://generativelanguage.googleapis.com/v1beta/models/" + GEMINI_MODEL + ":generateContent?key=" + encodeURIComponent(state.apiKey),
+        {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }] })
+        }
+      )
+        .then(function (res) { return res.json(); })
+        .then(function (json) {
+          if (json.error) throw new Error(json.error.message);
+          var raw = ((json.candidates && json.candidates[0] && json.candidates[0].content && json.candidates[0].content.parts && json.candidates[0].content.parts[0] && json.candidates[0].content.parts[0].text) || "")
+            .replace(/```json|```/gi, "")
+            .trim();
+          var match = raw.match(/\[[\s\S]*\]/);
+          var batch = JSON.parse(match ? match[0] : raw);
+          return Array.isArray(batch) ? batch : [];
+        });
+    }
+
+    function generateStrictlyFromSources(subjectName, topicName, totalCount) {
+      if (!requireDriveSyncOrAlert()) return Promise.resolve([]);
+      if (!state.apiKey) {
+        alert("আগে ৩-লাইন মেনু (☰) > 'API Key সেটআপ'-এ গিয়ে API Key সেভ করুন।");
+        return Promise.resolve([]);
       }
 
-      function generateStrictlyFromSources(subjectName, topicName, totalCount) {
-        if (!requireDriveSyncOrAlert()) return Promise.resolve([]);
-        if (!state.apiKey) {
-          alert("আগে ৩-লাইন মেনু (☰) > 'API Key সেটআপ'-এ গিয়ে API Key সেভ করুন।");
-          return Promise.resolve([]);
+      var matchingSources = state.db.sources.filter(function (s) {
+        var subMatch = s.subject === subjectName;
+        var topMatch = !topicName || (s.topic || "").toLowerCase() === topicName.toLowerCase();
+        return subMatch && topMatch;
+      });
+
+      if (!matchingSources.length) {
+        alert('"' + subjectName + '"' + (topicName ? " (" + topicName + ")" : "") + " এর জন্য কোনো সোর্স পাওয়া যায়নি! আগে Source Upload থেকে সোর্স আপলোড করুন। সোর্সের বাইরে থেকে কোনো প্রশ্ন বানানো হবে না।");
+        return Promise.resolve([]);
+      }
+
+      var sourceCorpus = matchingSources
+        .map(function (s) { return "--- SOURCE: " + s.name + " (Topic: " + (s.topic || "সাধারণ") + ") ---\n" + (s.text || s.name); })
+        .join("\n\n")
+        .slice(0, 60000);
+
+      var collected = [];
+      var step = function () {
+        if (collected.length >= totalCount) {
+          state.db.mcqs = state.db.mcqs.concat(collected);
+          return autoUploadToDrive().then(function () {
+            renderExamSetup();
+            return collected;
+          });
         }
-
-        var matchingSources = state.db.sources.filter(function (s) {
-          var subMatch = s.subject === subjectName;
-          var topMatch = !topicName || (s.topic || "").toLowerCase() === topicName.toLowerCase();
-          return subMatch && topMatch;
-        });
-
-        if (!matchingSources.length) {
-          alert('"' + subjectName + '"' + (topicName ? " (" + topicName + ")" : "") + " এর জন্য কোনো সোর্স পাওয়া যায়নি! আগে Source Upload থেকে সোর্স আপলোড করুন। সোর্সের বাইরে থেকে কোনো প্রশ্ন বানানো হবে না।");
-          return Promise.resolve([]);
-        }
-
-        var sourceCorpus = matchingSources
-          .map(function (s) { return "--- SOURCE: " + s.name + " (Topic: " + (s.topic || "সাধারণ") + ") ---\n" + (s.text || s.name); })
-          .join("\n\n")
-          .slice(0, 60000);
-
-        var collected = [];
-        var step = function () {
-          if (collected.length >= totalCount) {
+        var askNow = Math.min(20, totalCount - collected.length);
+        return generateBatchFromGemini(subjectName, topicName, askNow, sourceCorpus).then(function (batch) {
+          if (!batch.length) {
             state.db.mcqs = state.db.mcqs.concat(collected);
             return autoUploadToDrive().then(function () {
               renderExamSetup();
               return collected;
             });
           }
-          var askNow = Math.min(20, totalCount - collected.length);
-          return generateBatchFromGemini(subjectName, topicName, askNow, sourceCorpus).then(function (batch) {
-            if (!batch.length) {
-              state.db.mcqs = state.db.mcqs.concat(collected);
-              return autoUploadToDrive().then(function () {
-                renderExamSetup();
-                return collected;
+          for (var i = 0; i < batch.length; i++) {
+            var item = batch[i];
+            if (item && item.q && Array.isArray(item.o) && item.o.length >= 2) {
+              collected.push({
+                id: "mcq_" + Date.now() + "_" + Math.random().toString(36).slice(2, 7),
+                subject: subjectName,
+                topic: topicName || matchingSources[0].topic || "সাধারণ টপিক",
+                q: item.q,
+                o: item.o.slice(0, 4),
+                a: Number(item.a) || 0,
+                e: item.e || ""
               });
             }
-            for (var i = 0; i < batch.length; i++) {
-              var item = batch[i];
-              if (item && item.q && Array.isArray(item.o) && item.o.length >= 2) {
-                collected.push({
-                  id: "mcq_" + Date.now() + "_" + Math.random().toString(36).slice(2, 7),
-                  subject: subjectName,
-                  topic: topicName || matchingSources[0].topic || "সাধারণ টপিক",
-                  q: item.q,
-                  o: item.o.slice(0, 4),
-                  a: Number(item.a) || 0,
-                  e: item.e || ""
-                });
-              }
-              if (collected.length >= totalCount) break;
-            }
-            return step();
-          });
-        };
+            if (collected.length >= totalCount) break;
+          }
+          return step();
+        });
+      };
 
-        return step();
+      return step();
+    }
+
+    document.getElementById("launchCustomExamBtn").onclick = function () {
+      if (!requireDriveSyncOrAlert()) return;
+
+      var selectedSubs = Array.prototype.slice.call(document.querySelectorAll(".ex-sub-cb:checked")).map(function (c) { return c.value; });
+      var selectedTopics = Array.prototype.slice.call(document.querySelectorAll(".ex-top-cb:checked")).map(function (c) { return c.value; });
+      var wantCount = Math.max(1, Number(document.getElementById("examQCountInput").value) || 10);
+      var mins = Math.max(1, Number(document.getElementById("examMinutesInput").value) || 10);
+      var msg = document.getElementById("examSetupMsg");
+
+      if (!selectedSubs.length) {
+        alert("অন্তত একটি সাবজেক্ট সিলেক্ট করুন।");
+        return;
       }
 
-      document.getElementById("launchCustomExamBtn").onclick = function () {
-        if (!requireDriveSyncOrAlert()) return;
+      var subsWithoutSource = selectedSubs.filter(function (sub) {
+        return !state.db.sources.some(function (s) { return s.subject === sub; });
+      });
+      if (subsWithoutSource.length) {
+        alert("নিচের সাবজেক্টে কোনো সোর্স পাওয়া যায়নি:\n• " + subsWithoutSource.join("\n• ") + "\n\nআগে Source Upload থেকে সোর্স আপলোড করুন।");
+        return;
+      }
 
-        var selectedSubs = Array.prototype.slice.call(document.querySelectorAll(".ex-sub-cb:checked")).map(function (c) { return c.value; });
-        var selectedTopics = Array.prototype.slice.call(document.querySelectorAll(".ex-top-cb:checked")).map(function (c) { return c.value; });
-        var wantCount = Math.max(1, Number(document.getElementById("examQCountInput").value) || 10);
-        var mins = Math.max(1, Number(document.getElementById("examMinutesInput").value) || 10);
-        var msg = document.getElementById("examSetupMsg");
-
-        if (!selectedSubs.length) {
-          alert("অন্তত একটি সাবজেক্ট সিলেক্ট করুন।");
-          return;
-        }
-
-        var subsWithoutSource = selectedSubs.filter(function (sub) {
-          return !state.db.sources.some(function (s) { return s.subject === sub; });
+      var getPool = function () {
+        return state.db.mcqs.filter(function (m) {
+          var subOk = selectedSubs.indexOf(m.subject) !== -1;
+          var topOk = !selectedTopics.length || selectedTopics.indexOf(m.topic || "সাধারণ টপিক") !== -1;
+          return subOk && topOk;
         });
-        if (subsWithoutSource.length) {
-          alert("নিচের সাবজেক্টে কোনো সোর্স পাওয়া যায়নি:\n• " + subsWithoutSource.join("\n• ") + "\n\nআগে Source Upload থেকে সোর্স আপলোড করুন।");
+      };
+
+      var startAfterPoolReady = function (pool) {
+        if (!pool.length) {
+          alert("নির্বাচিত সাবজেক্ট/টপিকের সোর্স থেকে প্রশ্ন পাওয়া যায়নি।");
           return;
         }
+        var chosenQuestions = pool.slice().sort(function () { return Math.random() - 0.5; }).slice(0, wantCount);
+        if (state.activeExam && state.activeExam.timerId) clearInterval(state.activeExam.timerId);
 
-        var getPool = function () {
-          return state.db.mcqs.filter(function (m) {
-            var subOk = selectedSubs.indexOf(m.subject) !== -1;
-            var topOk = !selectedTopics.length || selectedTopics.indexOf(m.topic || "সাধারণ টপিক") !== -1;
-            return subOk && topOk;
-          });
+        state.activeExam = {
+          title: selectedSubs.join(", "),
+          topicLabel: selectedTopics.join(", ") || "সব টপিক",
+          questions: chosenQuestions,
+          answers: {},
+          flagged: {},
+          secLeft: mins * 60,
+          timerId: null
         };
 
-        var startAfterPoolReady = function (pool) {
-          if (!pool.length) {
-            alert("নির্বাচিত সাবজেক্ট/টপিকের সোর্স থেকে প্রশ্ন পাওয়া যায়নি।");
+        document.getElementById("stickyExamBar").classList.add("active");
+        document.getElementById("liveExamTitle").textContent = state.activeExam.title;
+        document.getElementById("liveExamMeta").textContent = "টপিক: " + state.activeExam.topicLabel + " | মোট প্রশ্ন: " + chosenQuestions.length;
+
+        var timerEl = document.getElementById("liveTimer");
+        timerEl.classList.remove("low");
+
+        var tick = function () {
+          if (!state.activeExam) return;
+          var m = String(Math.floor(state.activeExam.secLeft / 60));
+          var s = String(state.activeExam.secLeft % 60);
+          if (m.length < 2) m = "0" + m;
+          if (s.length < 2) s = "0" + s;
+          timerEl.textContent = m + ":" + s;
+          if (state.activeExam.secLeft <= 60) timerEl.classList.add("low");
+          if (state.activeExam.secLeft <= 0) {
+            clearInterval(state.activeExam.timerId);
+            finishLiveExam();
+          }
+          state.activeExam.secLeft -= 1;
+        };
+
+        tick();
+        state.activeExam.timerId = setInterval(tick, 1000);
+        renderExamQuestions(state.activeExam, false);
+      };
+
+      var initialPool = getPool();
+      if (initialPool.length < wantCount) {
+        msg.textContent = "সংরক্ষিত প্রশ্ন কম থাকায় সোর্স থেকে প্রয়োজনীয় MCQ তৈরি হচ্ছে...";
+        var perSub = Math.ceil((wantCount - initialPool.length) / selectedSubs.length);
+        var idx = 0;
+        var genLoop = function () {
+          if (idx >= selectedSubs.length) {
+            msg.textContent = "";
+            startAfterPoolReady(getPool());
             return;
           }
-          var chosenQuestions = pool.slice().sort(function () { return Math.random() - 0.5; }).slice(0, wantCount);
-          if (state.activeExam && state.activeExam.timerId) clearInterval(state.activeExam.timerId);
-
-          state.activeExam = {
-            title: selectedSubs.join(", "),
-            topicLabel: selectedTopics.join(", ") || "সব টপিক",
-            questions: chosenQuestions,
-            answers: {},
-            flagged: {},
-            secLeft: mins * 60,
-            timerId: null
-          };
-
-          document.getElementById("stickyExamBar").classList.add("active");
-          document.getElementById("liveExamTitle").textContent = state.activeExam.title;
-          document.getElementById("liveExamMeta").textContent = "টপিক: " + state.activeExam.topicLabel + " | মোট প্রশ্ন: " + chosenQuestions.length;
-
-          var timerEl = document.getElementById("liveTimer");
-          timerEl.classList.remove("low");
-
-          var tick = function () {
-            if (!state.activeExam) return;
-            var m = String(Math.floor(state.activeExam.secLeft / 60));
-            var s = String(state.activeExam.secLeft % 60);
-            if (m.length < 2) m = "0" + m;
-            if (s.length < 2) s = "0" + s;
-            timerEl.textContent = m + ":" + s;
-            if (state.activeExam.secLeft <= 60) timerEl.classList.add("low");
-            if (state.activeExam.secLeft <= 0) {
-              clearInterval(state.activeExam.timerId);
-              finishLiveExam();
-            }
-            state.activeExam.secLeft -= 1;
-          };
-
-          tick();
-          state.activeExam.timerId = setInterval(tick, 1000);
-          renderExamQuestions(state.activeExam, false);
+          var sub = selectedSubs[idx];
+          idx += 1;
+          generateStrictlyFromSources(sub, selectedTopics[0] || "", perSub)
+            .then(genLoop)
+            .catch(function (err) {
+              msg.textContent = "সমস্যা: " + err.message;
+            });
         };
+        genLoop();
+      } else {
+        msg.textContent = "";
+        startAfterPoolReady(initialPool);
+      }
+    };
 
-        var initialPool = getPool();
-        if (initialPool.length < wantCount) {
-          msg.textContent = "সংরক্ষিত প্রশ্ন কম থাকায় সোর্স থেকে প্রয়োজনীয় MCQ তৈরি হচ্ছে...";
-          var perSub = Math.ceil((wantCount - initialPool.length) / selectedSubs.length);
-          var idx = 0;
-          var genLoop = function () {
-            if (idx >= selectedSubs.length) {
-              msg.textContent = "";
-              startAfterPoolReady(getPool());
-              return;
-            }
-            var sub = selectedSubs[idx];
-            idx += 1;
-            generateStrictlyFromSources(sub, selectedTopics[0] || "", perSub)
-              .then(genLoop)
-              .catch(function (err) {
-                msg.textContent = "সমস্যা: " + err.message;
-              });
-          };
-          genLoop();
-        } else {
-          msg.textContent = "";
-          startAfterPoolReady(initialPool);
-        }
-      };
+    function renderExamQuestions(examObj, showReview) {
+      var area = document.getElementById("examPaperArea");
+      var labels = ["A", "B", "C", "D"];
+      area.innerHTML = "";
 
-      function renderExamQuestions(examObj, showReview) {
-        var area = document.getElementById("examPaperArea");
-        var labels = ["A", "B", "C", "D"];
-        area.innerHTML = "";
+      examObj.questions.forEach(function (q, idx) {
+        var isFlagged = Boolean(examObj.flagged[idx]);
+        var userPick = examObj.answers[idx];
+        var card = document.createElement("div");
+        card.className = "q-card" + (isFlagged ? " fl" : "");
 
-        examObj.questions.forEach(function (q, idx) {
-          var isFlagged = Boolean(examObj.flagged[idx]);
-          var userPick = examObj.answers[idx];
-          var card = document.createElement("div");
-          card.className = "q-card" + (isFlagged ? " fl" : "");
+        var top = document.createElement("div");
+        top.className = "q-top";
+        top.innerHTML = "<div>" + (idx + 1) + ". " + q.q + ' <span class="muted">[' + q.subject + " / " + (q.topic || "সাধারণ") + "]</span></div>";
 
-          var top = document.createElement("div");
-          top.className = "q-top";
-          top.innerHTML = "<div>" + (idx + 1) + ". " + q.q + ' <span class="muted">[' + q.subject + " / " + (q.topic || "সাধারণ") + "]</span></div>";
+        var fBtn = document.createElement("button");
+        fBtn.className = "btn";
+        fBtn.textContent = isFlagged ? "Flagged ✓" : "Flag";
+        fBtn.onclick = function () {
+          examObj.flagged[idx] = !examObj.flagged[idx];
+          renderExamQuestions(examObj, showReview);
+        };
+        top.appendChild(fBtn);
+        card.appendChild(top);
 
-          var fBtn = document.createElement("button");
-          fBtn.className = "btn";
-          fBtn.textContent = isFlagged ? "Flagged ✓" : "Flag";
-          fBtn.onclick = function () {
-            examObj.flagged[idx] = !examObj.flagged[idx];
-            renderExamQuestions(examObj, showReview);
-          };
-          top.appendChild(fBtn);
-          card.appendChild(top);
+        (q.o || []).forEach(function (optText, oIdx) {
+          var opt = document.createElement("div");
+          opt.className = "opt-box";
+          var isPicked = userPick === oIdx;
+          var isCorrect = Number(q.a) === oIdx;
 
-          (q.o || []).forEach(function (optText, oIdx) {
-            var opt = document.createElement("div");
-            opt.className = "opt-box";
-            var isPicked = userPick === oIdx;
-            var isCorrect = Number(q.a) === oIdx;
-
-            if (isPicked) opt.className += " picked";
-            if (showReview) {
-              if (isCorrect) opt.className += " right-ans";
-              else if (isPicked && !isCorrect) opt.className += " wrong-picked";
-            }
-
-            opt.innerHTML = "<div><strong>" + labels[oIdx] + ".</strong> " + optText + "</div>" + (isPicked ? '<span class="picked-tag">আপনার দাগানো</span>' : "");
-            opt.onclick = function () {
-              if (showReview) return;
-              examObj.answers[idx] = oIdx;
-              renderExamQuestions(examObj, false);
-            };
-            card.appendChild(opt);
-          });
-
+          if (isPicked) opt.className += " picked";
           if (showReview) {
-            var expDiv = document.createElement("div");
-            expDiv.className = "exp-box";
-            expDiv.innerHTML =
-              "<div><strong>সঠিক উত্তর: " + labels[Number(q.a) || 0] + '</strong> — <span id="expTxt_' + q.id + '">' + (q.e || "ব্যাখ্যা যুক্ত করা হয়নি।") + "</span></div>" +
-              '<div style="margin-top:8px;">' +
-              '<textarea id="expEdit_' + q.id + '" rows="2" style="width:100%;" placeholder="ব্যাখ্যা এডিট করুন...">' + (q.e || "") + "</textarea>" +
-              '<button class="btn" style="margin-top:6px;" data-exp-save="' + q.id + '">ব্যাখ্যা সেভ করুন</button>' +
-              "</div>";
-            expDiv.querySelector("[data-exp-save]").onclick = function () {
-              if (!requireDriveSyncOrAlert()) return;
-              var ta = document.getElementById("expEdit_" + q.id);
-              if (!ta) return;
-              var newExp = ta.value.trim();
-              state.db.mcqs.forEach(function (m) {
+            if (isCorrect) opt.className += " right-ans";
+            else if (isPicked && !isCorrect) opt.className += " wrong-picked";
+          }
+
+          opt.innerHTML = "<div><strong>" + labels[oIdx] + ".</strong> " + optText + "</div>" + (isPicked ? '<span class="picked-tag">আপনার দাগানো</span>' : "");
+          opt.onclick = function () {
+            if (showReview) return;
+            examObj.answers[idx] = oIdx;
+            renderExamQuestions(examObj, false);
+          };
+          card.appendChild(opt);
+        });
+
+        if (showReview) {
+          var expDiv = document.createElement("div");
+          expDiv.className = "exp-box";
+          expDiv.innerHTML =
+            "<div><strong>সঠিক উত্তর: " + labels[Number(q.a) || 0] + '</strong> — <span id="expTxt_' + q.id + '">' + (q.e || "ব্যাখ্যা যুক্ত করা হয়নি।") + "</span></div>" +
+            '<div style="margin-top:8px;">' +
+            '<textarea id="expEdit_' + q.id + '" rows="2" style="width:100%;" placeholder="ব্যাখ্যা এডিট করুন...">' + (q.e || "") + "</textarea>" +
+            '<button class="btn" style="margin-top:6px;" data-exp-save="' + q.id + '">ব্যাখ্যা সেভ করুন</button>' +
+            "</div>";
+          expDiv.querySelector("[data-exp-save]").onclick = function () {
+            if (!requireDriveSyncOrAlert()) return;
+            var ta = document.getElementById("expEdit_" + q.id);
+            if (!ta) return;
+            var newExp = ta.value.trim();
+            state.db.mcqs.forEach(function (m) {
+              if (m.id === q.id) m.e = newExp;
+            });
+            if (state.lastExamView) {
+              state.lastExamView.questions.forEach(function (m) {
                 if (m.id === q.id) m.e = newExp;
               });
-              if (state.lastExamView) {
-                state.lastExamView.questions.forEach(function (m) {
-                  if (m.id === q.id) m.e = newExp;
-                });
-              }
-              var span = document.getElementById("expTxt_" + q.id);
-              if (span) span.textContent = newExp;
-              autoUploadToDrive();
-              alert("ব্যাখ্যা সেভ ও Drive-এ সিঙ্ক হয়েছে!");
-            };
-            card.appendChild(expDiv);
-          }
-
-          area.appendChild(card);
-        });
-      }
-
-      function finishLiveExam() {
-        if (!state.activeExam) return;
-        clearInterval(state.activeExam.timerId);
-        var ex = state.activeExam;
-        var correct = 0;
-        var wrong = 0;
-
-        ex.questions.forEach(function (q, idx) {
-          if (ex.answers[idx] !== undefined) {
-            if (Number(ex.answers[idx]) === Number(q.a)) correct += 1;
-            else wrong += 1;
-          }
-        });
-
-        var score = correct - wrong * 0.5;
-        state.db.results.unshift({
-          id: "res_" + Date.now(),
-          date: new Date().toLocaleString("bn-BD"),
-          subjects: ex.title,
-          topic: ex.topicLabel,
-          score: score,
-          correct: correct,
-          wrong: wrong,
-          total: ex.questions.length
-        });
-
-        state.lastExamView = {
-          title: ex.title,
-          topicLabel: ex.topicLabel,
-          questions: ex.questions,
-          answers: ex.answers,
-          flagged: ex.flagged
-        };
-        state.activeExam = null;
-        document.getElementById("stickyExamBar").classList.remove("active");
-
-        autoUploadToDrive().then(function () {
-          renderResultHistory();
-          renderExamQuestions(state.lastExamView, true);
-          alert("পরীক্ষা সাবমিট হয়েছে!\nসঠিক: " + correct + " | ভুল: " + wrong + " | প্রাপ্ত নম্বর: " + score);
-        });
-      }
-
-      function renderResultHistory() {
-        var box = document.getElementById("resultHistoryList");
-        if (!state.isSynced) {
-          box.innerHTML = '<div class="muted">Google Drive সংযুক্ত করলে রেজাল্ট হিস্ট্রি শো করবে।</div>';
-          return;
-        }
-        if (!state.db.results.length) {
-          box.innerHTML = '<div class="muted">এখনো কোনো পরীক্ষার রেজাল্ট নেই।</div>';
-          return;
-        }
-        box.innerHTML = state.db.results
-          .map(function (r) {
-            return (
-              '<div class="hist-item">' +
-              "<div><strong>স্কোর: " + r.score + '</strong> <span class="muted">(' + r.correct + " সঠিক, " + r.wrong + " ভুল / " + r.total + ")</span></div>" +
-              '<div class="muted">' + r.subjects + " — " + r.topic + "</div>" +
-              '<div class="muted" style="font-size:0.76rem;">' + r.date + "</div>" +
-              "</div>"
-            );
-          })
-          .join("");
-      }
-
-      function openToolModal(title, htmlBuilder) {
-        document.getElementById("menuDrawer").classList.remove("open");
-        document.getElementById("toolModalTitle").textContent = title;
-        document.getElementById("toolModalBody").innerHTML = "";
-        document.getElementById("toolModal").classList.add("open");
-        htmlBuilder(document.getElementById("toolModalBody"));
-      }
-
-      document.getElementById("closeToolModalBtn").onclick = function () {
-        document.getElementById("toolModal").classList.remove("open");
-      };
-
-      document.getElementById("mAddSubBtn").onclick = function () {
-        if (!requireDriveSyncOrAlert()) return;
-        openToolModal("নতুন Subject Add করুন", function (body) {
-          var nextNum = state.db.subjects.reduce(function (acc, x) {
-            return Math.max(acc, Number(x.num) || 0);
-          }, 0) + 1;
-
-          body.innerHTML =
-            '<div class="row">' +
-            '<div class="fg"><label class="lbl">সিরিয়াল নং</label><input id="mSubNumIn" type="number" min="1" value="' + nextNum + '" style="width:110px;" /></div>' +
-            '<div class="fg" style="flex:1;"><label class="lbl">সাবজেক্টের নাম</label><input id="mSubNameIn" type="text" placeholder="নতুন সাবজেক্টের নাম লিখুন..." /></div>' +
-            "</div>" +
-            '<button id="mSubSaveBtn" class="btn btn-p">সাবজেক্ট যুক্ত ও Drive সিঙ্ক করুন</button>';
-
-          document.getElementById("mSubSaveBtn").onclick = function () {
-            var numVal = Number(document.getElementById("mSubNumIn").value) || nextNum;
-            var nameVal = document.getElementById("mSubNameIn").value.trim();
-            if (!nameVal) return alert("সাবজেক্টের নাম লিখুন।");
-            state.db.subjects.push({ num: numVal, name: nameVal });
-            renderHome();
+            }
+            var span = document.getElementById("expTxt_" + q.id);
+            if (span) span.textContent = newExp;
             autoUploadToDrive();
-            document.getElementById("toolModal").classList.remove("open");
-            alert("নতুন সাবজেক্ট যুক্ত হয়েছে!");
+            alert("ব্যাখ্যা সেভ ও Drive-এ সিঙ্ক হয়েছে!");
           };
-        });
+          card.appendChild(expDiv);
+        }
+
+        area.appendChild(card);
+      });
+    }
+
+    function finishLiveExam() {
+      if (!state.activeExam) return;
+      clearInterval(state.activeExam.timerId);
+      var ex = state.activeExam;
+      var correct = 0;
+      var wrong = 0;
+
+      ex.questions.forEach(function (q, idx) {
+        if (ex.answers[idx] !== undefined) {
+          if (Number(ex.answers[idx]) === Number(q.a)) correct += 1;
+          else wrong += 1;
+        }
+      });
+
+      var score = correct - wrong * 0.5;
+      state.db.results.unshift({
+        id: "res_" + Date.now(),
+        date: new Date().toLocaleString("bn-BD"),
+        subjects: ex.title,
+        topic: ex.topicLabel,
+        score: score,
+        correct: correct,
+        wrong: wrong,
+        total: ex.questions.length
+      });
+
+      state.lastExamView = {
+        title: ex.title,
+        topicLabel: ex.topicLabel,
+        questions: ex.questions,
+        answers: ex.answers,
+        flagged: ex.flagged
       };
+      state.activeExam = null;
+      document.getElementById("stickyExamBar").classList.remove("active");
 
-      document.getElementById("mSourceBtn").onclick = function () {
-        if (!requireDriveSyncOrAlert()) return;
-        openToolModal("Source Upload (সর্বোচ্চ ১২0 MB)", function (body) {
-          var opts = state.db.subjects.map(function (s) { return '<option value="' + s.name + '">' + s.num + ". " + s.name + "</option>"; }).join("");
-          body.innerHTML =
-            '<div class="row">' +
-            '<div class="fg"><label class="lbl">সাবজেক্ট</label><select id="srcSubSel">' + opts + "</select></div>" +
-            '<div class="fg" style="flex:1;"><label class="lbl">টপিকের নাম</label><input id="srcTopicIn" type="text" placeholder="যেমন: সন্ধি / Constitution" /></div>' +
-            "</div>" +
-            '<div class="row">' +
-            '<input id="srcFileIn" type="file" multiple accept=".pdf,.txt,image/*" />' +
-            '<button id="srcUploadGoBtn" class="btn btn-p">আপলোড ও Drive সিঙ্ক</button>' +
-            "</div>" +
-            '<div id="srcExistingList"></div>';
+      autoUploadToDrive().then(function () {
+        renderResultHistory();
+        renderExamQuestions(state.lastExamView, true);
+        alert("পরীক্ষা সাবমিট হয়েছে!\nসঠিক: " + correct + " | ভুল: " + wrong + " | প্রাপ্ত নম্বর: " + score);
+      });
+    }
 
-          var drawExisting = function () {
-            var listBox = document.getElementById("srcExistingList");
-            listBox.innerHTML = state.db.sources.length
-              ? state.db.sources.map(function (s) {
-                  return (
-                    '<div class="hist-item" style="display:flex;justify-content:space-between;align-items:center;">' +
-                    "<div><strong>[" + s.subject + " / " + (s.topic || "সাধারণ") + "]</strong> " + s.name + ' <span class="muted">(' + (s.size / (1024 * 1024)).toFixed(2) + " MB)</span></div>" +
-                    '<button class="btn-del" data-del-s="' + s.id + '">মুছুন</button>' +
-                    "</div>"
-                  );
-                }).join("")
-              : '<div class="muted">কোনো সোর্স আপলোড করা হয়নি।</div>';
+    function renderResultHistory() {
+      var box = document.getElementById("resultHistoryList");
+      if (!state.isSynced) {
+        box.innerHTML = '<div class="muted">Google Drive সংযুক্ত করলে রেজাল্ট হিস্ট্রি শো করবে।</div>';
+        return;
+      }
+      if (!state.db.results.length) {
+        box.innerHTML = '<div class="muted">এখনো কোনো পরীক্ষার রেজাল্ট নেই।</div>';
+        return;
+      }
+      box.innerHTML = state.db.results
+        .map(function (r) {
+          return (
+            '<div class="hist-box">' +
+            "<div><strong>স্কোর: " + r.score + '</strong> <span class="muted">(' + r.correct + " সঠিক, " + r.wrong + " ভুল / " + r.total + ")</span></div>" +
+            '<div class="muted">' + r.subjects + " — " + r.topic + "</div>" +
+            '<div class="muted" style="font-size:0.76rem;">' + r.date + "</div>" +
+            "</div>"
+          );
+        })
+        .join("");
+    }
 
-            Array.prototype.forEach.call(listBox.querySelectorAll("[data-del-s]"), function (btn) {
-              btn.onclick = function () {
-                state.db.sources = state.db.sources.filter(function (x) { return x.id !== btn.getAttribute("data-del-s"); });
-                drawExisting();
-                autoUploadToDrive();
-              };
-            });
-          };
+    function openToolModal(title, htmlBuilder) {
+      document.getElementById("menuDrawer").classList.remove("open");
+      document.getElementById("toolModalTitle").textContent = title;
+      document.getElementById("toolModalBody").innerHTML = "";
+      document.getElementById("toolModal").classList.add("open");
+      htmlBuilder(document.getElementById("toolModalBody"));
+    }
 
-          drawExisting();
+    document.getElementById("closeToolModalBtn").onclick = function () {
+      document.getElementById("toolModal").classList.remove("open");
+    };
 
-          document.getElementById("srcUploadGoBtn").onclick = function () {
-            var files = document.getElementById("srcFileIn").files;
-            var sub = document.getElementById("srcSubSel").value;
-            var top = document.getElementById("srcTopicIn").value.trim() || "সাধারণ টপিক";
-            if (!files || !files.length) return alert("ফাইল সিলেক্ট করুন।");
+    document.getElementById("mAddSubBtn").onclick = function () {
+      if (!requireDriveSyncOrAlert()) return;
+      openToolModal("নতুন Subject Add করুন", function (body) {
+        var nextNum = state.db.subjects.reduce(function (acc, x) {
+          return Math.max(acc, Number(x.num) || 0);
+        }, 0) + 1;
 
-            var i = 0;
-            var nextFile = function () {
-              if (i >= files.length) {
-                document.getElementById("srcFileIn").value = "";
-                autoUploadToDrive().then(function () {
-                  drawExisting();
-                  alert("সোর্স সেভ ও Google Drive-এ আপলোড হয়েছে!");
-                });
-                return;
-              }
-              var f = files[i];
-              i += 1;
-              extractTextFromFile(f)
-                .then(function (extracted) {
-                  state.db.sources.push({
-                    id: "src_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
-                    subject: sub,
-                    topic: top,
-                    name: f.name,
-                    size: f.size,
-                    text: extracted,
-                    pdfName: f.name.toLowerCase().indexOf(".pdf") === f.name.length - 4 ? f.name : ""
-                  });
-                  nextFile();
-                })
-                .catch(function (err) {
-                  alert(err.message);
-                });
+        body.innerHTML =
+          '<div class="row">' +
+          '<div class="fg"><label class="lbl">সিরিয়াল নং</label><input id="mSubNumIn" type="number" min="1" value="' + nextNum + '" style="width:110px;" /></div>' +
+          '<div class="fg" style="flex:1;"><label class="lbl">সাবজেক্টের নাম</label><input id="mSubNameIn" type="text" placeholder="নতুন সাবজেক্টের নাম লিখুন..." /></div>' +
+          "</div>" +
+          '<button id="mSubSaveBtn" class="btn btn-p">সাবজেক্ট যুক্ত ও Drive সিঙ্ক করুন</button>';
+
+        document.getElementById("mSubSaveBtn").onclick = function () {
+          var numVal = Number(document.getElementById("mSubNumIn").value) || nextNum;
+          var nameVal = document.getElementById("mSubNameIn").value.trim();
+          if (!nameVal) return alert("সাবজেক্টের নাম লিখুন।");
+          state.db.subjects.push({ num: numVal, name: nameVal });
+          renderHome();
+          autoUploadToDrive();
+          document.getElementById("toolModal").classList.remove("open");
+          alert("নতুন সাবজেক্ট যুক্ত হয়েছে!");
+        };
+      });
+    };
+
+    document.getElementById("mSourceBtn").onclick = function () {
+      if (!requireDriveSyncOrAlert()) return;
+      openToolModal("Source Upload (সর্বোচ্চ ১২0 MB)", function (body) {
+        var opts = state.db.subjects.map(function (s) { return '<option value="' + s.name + '">' + s.num + ". " + s.name + "</option>"; }).join("");
+        body.innerHTML =
+          '<div class="row">' +
+          '<div class="fg"><label class="lbl">সাবজেক্ট</label><select id="srcSubSel">' + opts + "</select></div>" +
+          '<div class="fg" style="flex:1;"><label class="lbl">টপিকের নাম</label><input id="srcTopicIn" type="text" placeholder="যেমন: সন্ধি / Constitution" /></div>' +
+          "</div>" +
+          '<div class="row">' +
+          '<input id="srcFileIn" type="file" multiple accept=".pdf,.txt,image/*" />' +
+          '<button id="srcUploadGoBtn" class="btn btn-p">আপলোড ও Drive সিঙ্ক</button>' +
+          "</div>" +
+          '<div id="srcExistingList"></div>';
+
+        var drawExisting = function () {
+          var listBox = document.getElementById("srcExistingList");
+          listBox.innerHTML = state.db.sources.length
+            ? state.db.sources.map(function (s) {
+                return (
+                  '<div class="hist-box" style="display:flex;justify-content:space-between;align-items:center;">' +
+                  "<div><strong>[" + s.subject + " / " + (s.topic || "সাধারণ") + "]</strong> " + s.name + ' <span class="muted">(' + (s.size / (1024 * 1024)).toFixed(2) + " MB)</span></div>" +
+                  '<button class="btn-del" data-del-s="' + s.id + '">মুছুন</button>' +
+                  "</div>"
+                );
+              }).join("")
+            : '<div class="muted">কোনো সোর্স আপলোড করা হয়নি।</div>';
+
+          Array.prototype.forEach.call(listBox.querySelectorAll("[data-del-s]"), function (btn) {
+            btn.onclick = function () {
+              state.db.sources = state.db.sources.filter(function (x) { return x.id !== btn.getAttribute("data-del-s"); });
+              drawExisting();
+              autoUploadToDrive();
             };
-            nextFile();
-          };
-        });
-      };
+          });
+        };
 
-      document.getElementById("mMcqMakeBtn").onclick = function () {
-        if (!requireDriveSyncOrAlert()) return;
-        openToolModal("MCQ Making (শুধু সোর্স থেকে)", function (body) {
-          var opts = state.db.subjects.map(function (s) { return '<option value="' + s.name + '">' + s.num + ". " + s.name + "</option>"; }).join("");
-          body.innerHTML =
-            '<div class="row">' +
-            '<div class="fg"><label class="lbl">সাবজেক্ট</label><select id="mkSubSel">' + opts + "</select></div>" +
+        drawExisting();
+
+        document.getElementById("srcUploadGoBtn").onclick = function () {
+          var files = document.getElementById("srcFileIn").files;
+          var sub = document.getElementById("srcSubSel").value;
+          var top = document.getElementById("srcTopicIn").value.trim() || "সাধারণ টপিক";
+          if (!files || !files.length) return alert("ফাইল সিলেক্ট করুন।");
+
+          var i = 0;
+          var nextFile = function () {
+            if (i >= files.length) {
+              document.getElementById("srcFileIn").value = "";
+              autoUploadToDrive().then(function () {
+                drawExisting();
+                alert("সোর্স সেভ ও Google Drive-এ আপলোড হয়েছে!");
+              });
+              return;
+            }
+            var f = files[i];
+            i += 1;
+            extractTextFromFile(f)
+              .then(function (extracted) {
+                state.db.sources.push({
+                  id: "src_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
+                  subject: sub,
+                  topic: top,
+                  name: f.name,
+                  size: f.size,
+                  text: extracted,
+                  pdfName: f.name.toLowerCase().indexOf(".pdf") === f.name.length - 4 ? f.name : ""
+                });
+                nextFile();
+              })
+              .catch(function (err) {
+                alert(err.message);
+              });
+          };
+          nextFile();
+        };
+      });
+    };
+
+    document.getElementById("mMcqMakeBtn").onclick = function () {
+      if (!requireDriveSyncOrAlert()) return;
+      openToolModal("MCQ Making (শুধু সোর্স থেকে)", function (body) {
+        var opts = state.db.subjects.map(function (s) { return '<option value="' + s.name + '">' + s.num + ". " + s.name + "</option>"; }).join("");
+        body.innerHTML =
+          '<div class="row">' +
+          '<div class="fg"><label class="lbl">সাবজেক্ট</label><select id="mkSubSel">' + opts + "</select></div>" +
+          '<div class="fg" style="flex:1;"><label class="lbl">টপিকের নাম (ঐচ্ছিক)</label><input id="mkTopIn" type="text" placeholder="নির্দিষ্ট টপিক লিখলে শুধু সেটির সোর্স নেবে" /></div>' +
+          '<div class="fg"><label class="lbl">কয়টি MCQ</label><input id="mkCntIn" type="number" min="1" max="150" value="10" style="width:100px;" /></div>' +
+          "</div>" +
+          '<button id="mkRunNowBtn" class="btn btn-p">MCQ তৈরি ও Drive সিঙ্ক করুন</button>' +
+          '<div id="mkStatusBox" class="muted" style="margin-top:10px;"></div>';
+
+        document.getElementById("mkRunNowBtn").onclick = function () {
+          var sub = document.getElementById("mkSubSel").value;
+          var top = document.getElementById("mkTopIn").value.trim();
+          var cnt = Math.max(1, Number(document.getElementById("mkCntIn").value) || 10);
+          var stBox = document.getElementById("mkStatusBox");
+          stBox.textContent = "সোর্স যাচাই করে প্রশ্ন তৈরি হচ্ছে...";
+          generateStrictlyFromSources(sub, top, cnt)
+            .then(function (list) {
+              stBox.textContent = list.length ? list.length + "টি MCQ প্রশ্নব্যাংকে সেভ ও Drive-এ সিঙ্ক হয়েছে!" : "";
+            })
+            .catch(function (err) {
+              stBox.textContent = "ত্রুটি: " + err.message;
+            });
+        };
+      });
+    };
+
+    document.getElementById("mQBankBtn").onclick = function () {
+      if (!requireDriveSyncOrAlert()) return;
+      openToolModal("Question Bank (সংরক্ষিত সব MCQ)", function (body) {
+        var renderBank = function () {
+          body.innerHTML = state.db.mcqs.length
+            ? state.db.mcqs.map(function (m, idx) {
+                return (
+                  '<div class="hist-box">' +
+                  '<div style="display:flex;justify-content:space-between;gap:8px;">' +
+                  "<strong>" + (idx + 1) + ". " + m.q + "</strong>" +
+                  '<button class="btn-del" data-del-q="' + m.id + '">মুছুন</button>' +
+                  "</div>" +
+                  '<div class="muted" style="margin-top:4px;">[' + m.subject + " / " + (m.topic || "সাধারণ") + "] — উত্তর: " + ((m.o && m.o[m.a]) || "") + "</div>" +
+                  "</div>"
+                );
+              }).join("")
+            : '<div class="muted">প্রশ্নব্যাংকে এখনো কোনো প্রশ্ন নেই।</div>';
+
+          Array.prototype.forEach.call(body.querySelectorAll("[data-del-q]"), function (btn) {
+            btn.onclick = function () {
+              state.db.mcqs = state.db.mcqs.filter(function (x) { return x.id !== btn.getAttribute("data-del-q"); });
+              renderBank();
+              autoUploadToDrive();
+            };
+          });
+        };
+        renderBank();
+      });
+    };
+
+    document.getElementById("mApiKeyBtn").onclick = function () {
+      openToolModal("API Key সেটআপ", function (body) {
+        body.innerHTML =
+          '<div class="fg" style="margin-bottom:12px;">' +
+          '<label class="lbl">Gemini API Key</label>' +
+          '<input id="cfgApiKeyIn" type="text" value="' + state.apiKey + '" placeholder="AIzaSy... বা AQ.Ab..." />' +
+          "</div>" +
+          '<div class="fg" style="margin-bottom:14px;">' +
+          '<label class="lbl">Google OAuth Client ID</label>' +
+          '<input id="cfgClientIdIn" type="text" value="' + state.clientId + '" />' +
+          "</div>" +
+          '<button id="cfgSaveBtn" class="btn btn-p">সেভ করুন</button>';
+
+        document.getElementById("cfgSaveBtn").onclick = function () {
+          state.apiKey = document.getElementById("cfgApiKeyIn").value.trim();
+          state.clientId = document.getElementById("cfgClientIdIn").value.trim() || DEFAULT_CLIENT_ID;
+          writeStored(API_KEY_STORAGE, state.apiKey);
+          writeStored(CLIENT_ID_STORAGE, state.clientId);
+          state.tokenClient = null;
+          document.getElementById("toolModal").classList.remove("open");
+          alert("API Key ও Client ID সেভ হয়েছে!");
+        };
+      });
+    };
+
+    document.getElementById("goHomeBtn").onclick = showHome;
+    document.getElementById("openExamTabBtn").onclick = openExamSection;
+
+    document.getElementById("addClassItemBtn").onclick = function () {
+      if (!requireDriveSyncOrAlert()) return;
+      if (!state.currentSubName) return;
+      var serial = Number(document.getElementById("clsSerialInput").value) || 1;
+      var title = document.getElementById("clsTitleInput").value.trim();
+      var ytUrl = document.getElementById("clsYtInput").value.trim();
+      var pdfFile = document.getElementById("clsPdfInput").files[0];
+
+      if (pdfFile && pdfFile.size > MAX_FILE_BYTES) {
+        return alert("PDF ফাইলের সাইজ 120 MB-এর বেশি হতে পারবে না!");
+      }
+      if (!ytUrl && !pdfFile) {
+        return alert("YouTube ভিডিও লিংক দিন অথবা PDF ফাইল সিলেক্ট করুন।");
+      }
+
+      var pdfUrl = pdfFile ? URL.createObjectURL(pdfFile) : "";
+      state.db.classes.push({
+        id: "cls_" + Date.now() + "_" + Math.random().toString(36).slice(2, 5),
+        subject: state.currentSubName,
+        serial: serial,
+        title: title || ("ক্লাস " + serial),
+        ytUrl: ytUrl,
+        pdfName: pdfFile ? pdfFile.name : "",
+        pdfUrl: pdfUrl
+      });
+
+      document.getElementById("clsTitleInput").value = "";
+      document.getElementById("clsYtInput").value = "";
+      document.getElementById("clsPdfInput").value = "";
+      renderSubjectClasses(state.currentSubName);
+      autoUploadToDrive();
+    };
+
+    document.getElementById("menuToggleBtn").onclick = function (e) {
+      e.stopPropagation();
+      document.getElementById("menuDrawer").classList.toggle("open");
+    };
+
+    document.addEventListener("click", function () {
+      document.getElementById("menuDrawer").classList.remove("open");
+    });
+
+    document.getElementById("mConnectDriveBtn").onclick = connectGoogleDrive;
+
+    document.getElementById("mSyncNowBtn").onclick = function () {
+      if (!requireDriveSyncOrAlert()) return;
+      pullFromDrive()
+        .then(function () { return autoUploadToDrive(); })
+        .then(function () {
+          refreshAllVisibleViews();
+          alert("Google Drive সিঙ্ক সম্পন্ন হয়েছে!");
+        });
+    };
+
+    document.getElementById("mLogoutBtn").onclick = logoutDriveSession;
+
+    document.getElementById("stickySubmitBtn").onclick = finishLiveExam;
+    document.getElementById("exitExamBtn").onclick = function () {
+      if (state.activeExam && state.activeExam.timerId) clearInterval(state.activeExam.timerId);
+      state.activeExam = null;
+      document.getElementById("stickyExamBar").classList.remove("active");
+      document.getElementById("examPaperArea").innerHTML = "";
+    };
+
+    showHome();
+  </script>
+</body>
+</html>
