@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BCS Study Hub — Drive Sync & AI Exam</title>
+  <link rel="stylesheet" href="style.css" />
+  <script src="https://accounts.google.com/gsi/client" async defer></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <h1>BCS Study Hub</h1>
+      <p>সোর্স-ভিত্তিক MCQ, টাইমার এক্সাম ও Google Drive ব্যাকআপ</p>
+    </div>
+    <div class="auth-controls">
+      <span id="driveStatus" class="status-badge">Drive সংযুক্ত নয়</span>
+      <button id="loginBtn" class="btn btn-primary">Google দিয়ে লগইন</button>
+      <button id="settingsBtn" class="btn">API Key সেটআপ</button>
+    </div>
+  </header>
+
+  <section id="settingsPanel" class="card" style="max-width: 1200px; margin: 16px auto; display: none;">
+    <h2>চাবি সেটআপ (শুধু নিজের ব্রাউজারে সেভ থাকবে)</h2>
+    <div class="form-row">
+      <input id="clientIdInput" type="text" placeholder="Google OAuth Client ID (...apps.googleusercontent.com)" style="flex: 1; min-width: 260px;" />
+      <input id="geminiKeyInput" type="password" placeholder="Gemini API Key" style="flex: 1; min-width: 220px;" />
+      <button id="saveKeysBtn" class="btn btn-primary">সেভ করুন</button>
+    </div>
+    <p class="muted">নোট: লগইন করলে আপনার Google Drive-এ <b>BCS_Study_Hub_Data</b> নামে ফোল্ডার তৈরি হয়ে সব তথ্য ও প্রশ্ন সেভ হবে।</p>
+  </section>
+
+  <main class="container">
+    <div>
+      <section class="card">
+        <h2>১. সাবজেক্ট ও তারিখ নির্বাচন</h2>
+        <div id="subjectGrid" class="subject-grid"></div>
+        <div class="form-row">
+          <label for="studyDate">তারিখ:</label>
+          <input id="studyDate" type="date" />
+          <input id="topicInput" type="text" placeholder="টপিকের নাম (যেমন: চর্যাপদ / Tense)" style="flex: 1; min-width: 180px;" />
+          <button id="syncDriveBtn" class="btn">Drive থেকে লোড করুন</button>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2>২. সোর্স যোগ করুন (ছবি, PDF, DOCX, ভিডিও বা YouTube/Facebook লিংক)</h2>
+        <div class="form-row">
+          <input id="fileInput" type="file" multiple accept="image/*,.pdf,.doc,.docx,video/*,.txt" />
+          <input id="linkInput" type="text" placeholder="YouTube বা Facebook লিংক পেস্ট করুন" style="flex: 1; min-width: 220px;" />
+          <button id="addSourceBtn" class="btn btn-primary">সোর্স যুক্ত ও Drive-এ সেভ করুন</button>
+        </div>
+        <ul id="sourceList" class="source-list">
+          <li class="muted">এখনো কোনো সোর্স যুক্ত করা হয়নি।</li>
+        </ul>
+      </section>
+
+      <section class="card">
+        <h2>৩. সোর্স থেকে MCQ তৈরি ও লাইভ এক্সাম</h2>
+        <div class="form-row">
+          <select id="examScope">
+            <option value="topic">নির্বাচিত তারিখ/টপিকের সোর্স থেকে</option>
+            <option value="subject">পুরো সাবজেক্টের সোর্স/প্রশ্নব্যাংক থেকে</option>
+            <option value="all">সব সাবজেক্ট মিলিয়ে</option>
+          </select>
+          <select id="questionCount">
+            <option value="5">৫টি MCQ</option>
+            <option value="10" selected>১০টি MCQ</option>
+            <option value="20">২০টি MCQ</option>
+          </select>
+          <select id="examMinutes">
+            <option value="5">৫ মিনিট টাইমার</option>
+            <option value="10" selected>১০ মিনিট টাইমার</option>
+            <option value="20">২০ মিনিট টাইমার</option>
+          </select>
+          <button id="generateMcqBtn" class="btn btn-primary">AI দিয়ে MCQ বানান</button>
+          <button id="startExamBtn" class="btn">এক্সাম শুরু করুন</button>
+        </div>
+        <div id="examTimerBar" class="muted">টাইমার: প্রস্তুত</div>
+        <div id="mcqArea"></div>
+      </section>
+    </div>
+
+    <aside>
+      <section class="card">
+        <h2>Gemini AI টিউটর</h2>
+        <div id="chatLog" class="chat-log">
+          <div class="chat-msg ai">হ্যালো! তোর নির্বাচিত সাবজেক্ট ও সোর্স নিয়ে কোনো প্রশ্ন থাকলে এখানে জিজ্ঞেস কর।</div>
+        </div>
+        <div class="form-row" style="margin-bottom: 0;">
+          <input id="chatInput" type="text" placeholder="টপিক বা প্রশ্ন নিয়ে লিখুন..." style="flex: 1;" />
+          <button id="sendChatBtn" class="btn btn-primary">পাঠান</button>
+        </div>
+      </section>
+    </aside>
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>
