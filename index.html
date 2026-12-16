@@ -3,6 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="icon" href="data:," />
   <title>BCS Study Hub</title>
   <script src="https://accounts.google.com/gsi/client" async defer></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
@@ -38,7 +39,6 @@
       min-height: 100vh;
     }
 
-    /* Topbar & 3-Line Menu */
     .topbar {
       background: var(--surface);
       border-bottom: 1px solid var(--border);
@@ -117,14 +117,12 @@
       font-weight: 600;
     }
 
-    /* Compact Wide Container */
     .container {
       max-width: 1100px;
       margin: 26px auto;
       padding: 0 20px 95px;
     }
 
-    /* Buttons */
     .btn {
       border: 1px solid var(--border);
       background: var(--surface);
@@ -161,7 +159,6 @@
 
     .btn-full { width: 100%; text-align: center; }
 
-    /* Home Subject Grid */
     .subject-grid {
       display: grid;
       grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
@@ -207,7 +204,6 @@
       color: var(--text);
     }
 
-    /* Subject Workspace & 3 Option Tabs */
     .workspace-header {
       display: flex;
       flex-wrap: wrap;
@@ -281,7 +277,6 @@
       font-family: inherit;
     }
 
-    /* Topic Multi-Select Pills */
     .topic-chips {
       display: flex;
       flex-wrap: wrap;
@@ -304,7 +299,6 @@
 
     .topic-chip input { accent-color: var(--primary); }
 
-    /* Exam Quick Launch Box inside Exam Tab */
     .quick-launch-bar {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
@@ -324,7 +318,6 @@
       font-weight: 700;
     }
 
-    /* Live Exam Arena */
     .exam-topbar {
       background: var(--surface);
       border: 1px solid var(--border);
@@ -339,7 +332,6 @@
       box-shadow: 0 4px 14px rgba(15, 23, 42, 0.06);
     }
 
-    /* Large, High-Visibility Timer */
     .timer-pill {
       background: #eff6ff;
       border: 2px solid var(--primary);
@@ -511,7 +503,6 @@
       color: var(--text);
     }
 
-    /* Sticky Bottom Submit Bar */
     .exam-footer {
       position: fixed;
       bottom: 0;
@@ -536,148 +527,3 @@
       padding: 10px 14px;
       margin-bottom: 8px;
       display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 12px;
-      font-size: 0.9rem;
-    }
-
-    .source-item-right {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      flex-shrink: 0;
-    }
-
-    .source-item a { color: var(--primary); text-decoration: none; font-weight: 500; }
-    .source-item a:hover { text-decoration: underline; }
-    .muted { color: var(--muted); font-size: 0.88rem; }
-
-    /* Modal for API Key Setup */
-    .modal-backdrop {
-      position: fixed;
-      inset: 0;
-      background: rgba(15, 23, 42, 0.45);
-      display: none;
-      align-items: center;
-      justify-content: center;
-      z-index: 60;
-      padding: 16px;
-    }
-
-    .modal-backdrop.open { display: flex; }
-
-    .modal-card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 22px;
-      width: 100%;
-      max-width: 480px;
-      box-shadow: 0 18px 36px rgba(15, 23, 42, 0.2);
-    }
-  </style>
-</head>
-<body>
-  <header class="topbar">
-    <div class="brand-wrap">
-      <button id="backHomeBtn" class="btn" style="display: none;">← সব সাবজেক্ট</button>
-      <div class="brand">
-        <h1>BCS Study Hub</h1>
-      </div>
-    </div>
-
-    <div class="menu-wrapper">
-      <button id="menuToggleBtn" class="hamburger-btn" aria-label="Menu">☰</button>
-      <div id="menuDropdown" class="menu-dropdown">
-        <div id="driveStatus" class="status-badge">Drive সংযুক্ত নয়</div>
-        <button id="loginBtn" class="btn btn-primary btn-full">Google দিয়ে লগইন</button>
-        <button id="openSettingsBtn" class="btn btn-full">API Key সেটআপ</button>
-        <button id="syncDriveBtn" class="btn btn-full">Drive থেকে ডাটা রিফ্রেশ</button>
-      </div>
-    </div>
-  </header>
-
-  <!-- API Key Setup Modal -->
-  <div id="settingsModal" class="modal-backdrop">
-    <div class="modal-card">
-      <h3>API Key ও Client ID সেটআপ</h3>
-      <div style="display: flex; flex-direction: column; gap: 10px; margin: 14px 0;">
-        <label class="muted">Google OAuth Client ID</label>
-        <input id="clientIdInput" type="text" placeholder="...apps.googleusercontent.com" />
-        <label class="muted">Gemini API Key (AIzaSy...)</label>
-        <input id="geminiKeyInput" type="text" placeholder="AIzaSy..." />
-      </div>
-      <div style="display: flex; gap: 10px; justify-content: flex-end;">
-        <button id="closeSettingsBtn" class="btn">বন্ধ করুন</button>
-        <button id="saveKeysBtn" class="btn btn-primary">সেভ করুন</button>
-      </div>
-    </div>
-  </div>
-
-  <main class="container">
-    <!-- Home View: Only Subject Cards -->
-    <section id="homeView">
-      <div id="subjectGrid" class="subject-grid"></div>
-    </section>
-
-    <!-- Subject Workspace View -->
-    <section id="subjectView" style="display: none;">
-      <div class="workspace-header">
-        <h2 id="activeSubjectTitle">সাবজেক্টের নাম</h2>
-      </div>
-
-      <!-- 3 Options inside each subject -->
-      <div class="tab-bar">
-        <button class="tab-btn active" data-tab="exam">Exam</button>
-        <button class="tab-btn" data-tab="upload">Source Upload</button>
-        <button class="tab-btn" data-tab="links">Facebook / YouTube Link</button>
-      </div>
-
-      <!-- TAB 1: EXAM -->
-      <div id="tab-exam">
-        <div id="examSetupBox" class="card">
-          <h3>পরীক্ষা শুরু করুন</h3>
-          <p class="muted" style="margin-bottom: 8px;">কোন কোন টপিকের ওপর পরীক্ষা দিতে চাও তা সিলেক্ট করো:</p>
-          <div id="topicCheckboxes" class="topic-chips"></div>
-
-          <div class="form-row">
-            <div>
-              <label class="muted">কয়টি MCQ:</label><br />
-              <select id="questionCount">
-                <option value="5">৫টি MCQ</option>
-                <option value="10" selected>১০টি MCQ</option>
-                <option value="20">২০টি MCQ</option>
-                <option value="30">৩০টি MCQ</option>
-                <option value="50">৫০টি MCQ</option>
-              </select>
-            </div>
-            <div>
-              <label class="muted">সময় (মিনিট):</label><br />
-              <input id="examMinutes" type="number" min="1" max="180" value="10" style="width: 110px;" />
-            </div>
-            <div style="align-self: flex-end;">
-              <span class="muted" id="savedBankInfo">সংরক্ষিত প্রশ্ন: ০টি</span>
-            </div>
-          </div>
-
-          <div id="examLoadingMsg" class="muted" style="margin-top: 8px;"></div>
-
-          <!-- Direct Exam Start Buttons right inside Exam Tab -->
-          <div class="quick-launch-bar">
-            <button id="startLiveExamBtn" class="btn btn-primary btn-start-big">Start Exam</button>
-            <button id="startPracticeBtn" class="btn btn-start-big">Practice (ব্যাখ্যাসহ)</button>
-            <button id="showAnswersBtn" class="btn btn-start-big">Show Answers</button>
-          </div>
-        </div>
-
-        <!-- Live Exam / Practice Arena -->
-        <div id="examArenaBox" style="display: none;">
-          <div class="exam-topbar">
-            <div>
-              <div style="font-size: 0.8rem; color: var(--primary); font-weight: 700;" id="arenaModeTag">LIVE TIMED EXAM</div>
-              <strong id="arenaTitle" style="font-size: 1.15rem;">Exam</strong>
-            </div>
-            <div style="display: flex; align-items: center; gap: 14px;">
-              <span id="arenaTimer" class="timer-pill">10:00</span>
-              <button id="
