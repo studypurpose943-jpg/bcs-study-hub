@@ -3,159 +3,611 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <link rel="icon" href="data:," />
   <title>BCS Study Hub</title>
-  <script src="https://accounts.google.com/gsi/client" async defer></script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
   <style>
-    :root { --bg:#f8fafc; --card:#ffffff; --soft:#f1f5f9; --txt:#0f172a; --mut:#475569; --pri:#1d4ed8; --bd:#cbd5e1; --ok:#059669; --err:#dc2626; }
-    * { box-sizing:border-box; margin:0; padding:0; }
-    body { font-family:"Segoe UI",Arial,sans-serif; background:var(--bg); color:var(--txt); min-height:100vh; }
-    header { background:var(--card); border-bottom:1px solid var(--bd); padding:12px 20px; display:flex; justify-content:space-between; align-items:center; position:sticky; top:0; z-index:20; }
-    .row-h { display:flex; align-items:center; gap:10px; }
-    .menu-w { position:relative; }
-    .m-btn { width:38px; height:36px; border:1px solid var(--bd); background:var(--soft); border-radius:8px; font-size:1.2rem; cursor:pointer; }
-    .drop { display:none; position:absolute; right:0; top:44px; width:240px; background:var(--card); border:1px solid var(--bd); border-radius:10px; padding:12px; flex-direction:column; gap:8px; box-shadow:0 10px 24px rgba(0,0,0,.12); z-index:30; }
-    .drop.open { display:flex; }
-    .badge { padding:6px 10px; border-radius:8px; background:var(--soft); border:1px solid var(--bd); text-align:center; font-size:.85rem; color:var(--mut); }
-    .badge.on { background:#dcfce7; border-color:#10b981; color:#065f46; font-weight:600; }
-    main { max-width:1050px; margin:22px auto; padding:0 16px 90px; }
-    .btn { padding:9px 14px; border-radius:8px; border:1px solid var(--bd); background:var(--card); color:var(--txt); font-weight:600; cursor:pointer; }
-    .btn-p { background:var(--pri); border-color:var(--pri); color:#fff; }
-    .del { padding:5px 10px; border-radius:6px; border:1px solid #fca5a5; background:#fee2e2; color:#b91c1c; font-weight:600; cursor:pointer; font-size:.82rem; }
-    .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(240px,1fr)); gap:14px; }
-    .scard { background:var(--card); border:1px solid var(--bd); border-radius:12px; padding:16px; display:flex; align-items:center; gap:12px; cursor:pointer; }
-    .scard:hover { border-color:var(--pri); }
-    .num { width:34px; height:34px; border-radius:8px; background:#dbeafe; color:var(--pri); display:flex; align-items:center; justify-content:center; font-weight:700; }
-    .tabs { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; background:var(--card); padding:6px; border-radius:10px; border:1px solid var(--bd); margin:14px 0; }
-    .tab { padding:9px; border:0; border-radius:8px; background:transparent; font-weight:600; color:var(--mut); cursor:pointer; }
-    .tab.active { background:var(--pri); color:#fff; }
-    .card { background:var(--card); border:1px solid var(--bd); border-radius:12px; padding:18px; margin-bottom:14px; }
-    .row { display:flex; flex-wrap:wrap; gap:10px; margin-bottom:12px; align-items:center; }
-    input,select { padding:8px 11px; border-radius:8px; border:1px solid var(--bd); background:var(--soft); color:var(--txt); font-family:inherit; }
-    .chips { display:flex; flex-wrap:wrap; gap:8px; margin-bottom:12px; }
-    .chip { display:inline-flex; align-items:center; gap:6px; padding:6px 11px; border-radius:18px; border:1px solid var(--bd); background:var(--soft); font-size:.86rem; }
-    .launch { display:grid; grid-template-columns:repeat(3,1fr); gap:10px; margin-top:12px; }
-    @media(max-width:650px){ .launch{ grid-template-columns:1fr; } }
-    .atop { background:var(--card); border:1px solid var(--bd); border-radius:12px; padding:14px 18px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:12px; }
-    .timer { font-size:2rem; font-weight:800; color:var(--pri); background:#eff6ff; border:2px solid var(--pri); padding:6px 20px; border-radius:12px; font-variant-numeric:tabular-nums; }
-    .timer.low { color:var(--err); background:#fef2f2; border-color:var(--err); }
-    .qcard { background:var(--card); border:1px solid var(--bd); border-radius:12px; padding:16px; margin-bottom:12px; }
-    .qcard.fl { border:2px solid var(--ok); background:#ecfdf5; }
-    .qhead { display:flex; justify-content:space-between; gap:10px; margin-bottom:10px; font-weight:600; }
-    .opt { display:flex; gap:8px; padding:9px 12px; border:1px solid var(--bd); border-radius:8px; background:var(--soft); margin-bottom:7px; cursor:pointer; }
-    .opt.sel { border-color:var(--pri); background:#dbeafe; font-weight:600; }
-    .opt.ok { border-color:var(--ok); background:#d1fae5; font-weight:600; }
-    .opt.bad { border-color:var(--err); background:#fee2e2; font-weight:600; }
-    .exp { margin-top:8px; padding:9px 12px; border-radius:8px; background:var(--soft); border-left:3px solid var(--pri); font-size:.9rem; }
-    .foot { position:fixed; bottom:0; left:0; right:0; background:var(--card); border-top:1px solid var(--bd); padding:11px 20px; display:flex; justify-content:space-between; align-items:center; z-index:25; }
-    ul { list-style:none; margin-top:10px; }
-    li.it { display:flex; justify-content:space-between; align-items:center; gap:10px; padding:8px 12px; border:1px solid var(--bd); border-radius:8px; background:var(--soft); margin-bottom:7px; font-size:.88rem; }
-    .mut { color:var(--mut); font-size:.86rem; }
-    .mbg { display:none; position:fixed; inset:0; background:rgba(0,0,0,.45); align-items:center; justify-content:center; z-index:50; padding:16px; }
-    .mbg.open { display:flex; }
-    .mbox { background:var(--card); border:1px solid var(--bd); border-radius:12px; padding:18px; width:100%; max-width:430px; }
+    :root {
+      --bg: #f4f7fb;
+      --card: #ffffff;
+      --soft: #f8fafc;
+      --text: #0f172a;
+      --muted: #475569;
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --primary-soft: #eff6ff;
+      --border: #cbd5e1;
+      --ok: #059669;
+      --ok-soft: #ecfdf5;
+      --bad: #dc2626;
+      --bad-soft: #fef2f2;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: "Segoe UI", Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      min-height: 100vh;
+    }
+    header {
+      background: var(--card);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+    .left-h { display: flex; align-items: center; gap: 10px; }
+    .wrap { max-width: 1080px; margin: 22px auto; padding: 0 16px 80px; }
+    .btn {
+      padding: 8px 14px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+      font-weight: 600;
+      cursor: pointer;
+      font-family: inherit;
+    }
+    .btn:hover { background: var(--soft); }
+    .btn-p { background: var(--primary); border-color: var(--primary); color: #fff; }
+    .btn-p:hover { background: var(--primary-hover); }
+    .btn-del {
+      padding: 5px 10px;
+      border-radius: 6px;
+      border: 1px solid #fca5a5;
+      background: var(--bad-soft);
+      color: var(--bad);
+      font-weight: 600;
+      cursor: pointer;
+      font-size: 0.82rem;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(245px, 1fr));
+      gap: 14px;
+    }
+    .scard {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      cursor: pointer;
+      transition: 0.15s ease;
+    }
+    .scard:hover { border-color: var(--primary); transform: translateY(-2px); }
+    .num {
+      width: 34px; height: 34px; border-radius: 8px;
+      background: var(--primary-soft); color: var(--primary);
+      display: flex; align-items: center; justify-content: center; font-weight: 800;
+    }
+    .tabs { display: flex; flex-wrap: wrap; gap: 8px; margin: 14px 0; }
+    .box {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px;
+      margin-bottom: 14px;
+    }
+    .row { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 12px; align-items: center; }
+    input, select {
+      padding: 8px 11px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--soft);
+      color: var(--text);
+      font-family: inherit;
+    }
+    .timer {
+      font-size: 2rem;
+      font-weight: 800;
+      color: var(--primary);
+      background: var(--primary-soft);
+      border: 2px solid var(--primary);
+      padding: 6px 20px;
+      border-radius: 12px;
+      font-variant-numeric: tabular-nums;
+    }
+    .timer.low { color: var(--bad); background: var(--bad-soft); border-color: var(--bad); }
+    .qcard {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 15px;
+      margin-top: 12px;
+    }
+    .qcard.fl { border: 2px solid var(--ok); background: var(--ok-soft); }
+    .qhead { display: flex; justify-content: space-between; gap: 10px; margin-bottom: 10px; font-weight: 600; }
+    .opt {
+      padding: 9px 12px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: var(--soft);
+      margin-bottom: 7px;
+      cursor: pointer;
+    }
+    .opt.sel { border-color: var(--primary); background: #dbeafe; font-weight: 600; }
+    .opt.ok { border-color: var(--ok); background: #d1fae5; font-weight: 600; }
+    .opt.bad { border-color: var(--bad); background: #fee2e2; font-weight: 600; }
+    .exp {
+      margin-top: 8px;
+      padding: 9px 12px;
+      border-radius: 8px;
+      background: var(--soft);
+      border-left: 3px solid var(--primary);
+      font-size: 0.9rem;
+    }
+    .list { list-style: none; margin-top: 10px; }
+    .item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      padding: 9px 12px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: var(--soft);
+      margin-bottom: 8px;
+      font-size: 0.9rem;
+    }
+    .muted { color: var(--muted); font-size: 0.88rem; }
   </style>
 </head>
 <body>
   <header>
-    <div class="row-h">
+    <div class="left-h">
       <button id="backBtn" class="btn" style="display:none;">← সব সাবজেক্ট</button>
-      <h2 style="font-size:1.15rem;">BCS Study Hub</h2>
+      <h1 style="font-size:1.15rem;">BCS Study Hub</h1>
     </div>
-    <div class="menu-w">
-      <button id="menuBtn" class="m-btn">☰</button>
-      <div id="menuBox" class="drop">
-        <div id="dBadge" class="badge">Drive সংযুক্ত নয়</div>
-        <button id="logBtn" class="btn btn-p">Google দিয়ে লগইন</button>
-        <button id="keyBtn" class="btn">API Key সেটআপ</button>
-        <button id="refBtn" class="btn">Drive থেকে ডাটা রিফ্রেশ</button>
-      </div>
+    <div>
+      <button id="keyBtn" class="btn">API Key সেটআপ</button>
     </div>
   </header>
 
-  <div id="keyModal" class="mbg">
-    <div class="mbox">
-      <h3 style="margin-bottom:10px;">API Key ও Client ID</h3>
-      <div style="display:flex;flex-direction:column;gap:8px;margin-bottom:12px;">
-        <label class="mut">Google OAuth Client ID</label>
-        <input id="cIn" type="text" />
-        <label class="mut">Gemini API Key</label>
-        <input id="gIn" type="text" placeholder="AIzaSy... বা AQ.Ab..." />
-      </div>
-      <div style="display:flex;justify-content:flex-end;gap:8px;">
-        <button id="clBtn" class="btn">বন্ধ</button>
-        <button id="svBtn" class="btn btn-p">সেভ</button>
-      </div>
-    </div>
-  </div>
+  <main class="wrap">
+    <section id="homeSec">
+      <div id="subjGrid" class="grid"></div>
+    </section>
 
-  <main>
-    <section id="homeSec"><div id="sGrid" class="grid"></div></section>
     <section id="workSec" style="display:none;">
-      <h2 id="sTitle"></h2>
+      <h2 id="subjTitle"></h2>
       <div class="tabs">
-        <button class="tab active" data-t="exam">Exam</button>
-        <button class="tab" data-t="upload">Source Upload</button>
-        <button class="tab" data-t="links">Facebook / YouTube Link</button>
+        <button id="tabEx" class="btn btn-p" onclick="setTab('ex')">Exam</button>
+        <button id="tabUp" class="btn" onclick="setTab('up')">Source Upload</button>
+        <button id="tabLk" class="btn" onclick="setTab('lk')">Facebook / YouTube Link</button>
       </div>
 
-      <div id="p-exam">
-        <div id="setupBox" class="card">
-          <h3 style="margin-bottom:8px;">পরীক্ষা শুরু করুন</h3>
-          <div id="tChips" class="chips"></div>
-          <div class="row">
-            <div><label class="mut">কয়টি MCQ:</label><br/><select id="qCnt"><option value="5">৫টি</option><option value="10" selected>১০টি</option><option value="20">২০টি</option></select></div>
-            <div><label class="mut">সময় (মিনিট):</label><br/><input id="qMin" type="number" min="1" max="180" value="10" style="width:95px;" /></div>
-            <div style="align-self:flex-end;"><span id="bCnt" class="mut">সংরক্ষিত প্রশ্ন: ০টি</span></div>
+      <!-- Exam Section: শুধু পরীক্ষা দেওয়ার জন্য -->
+      <div id="pane-ex" class="box">
+        <div class="row">
+          <div>
+            <span class="muted">প্রশ্ন সংখ্যা:</span>
+            <select id="examCnt">
+              <option value="5">৫টি</option>
+              <option value="10" selected>১০টি</option>
+              <option value="20">২০টি</option>
+            </select>
           </div>
-          <div id="stMsg" class="mut"></div>
-          <div class="launch">
-            <button id="exBtn" class="btn btn-p">Start Exam</button>
-            <button id="prBtn" class="btn">Practice (ব্যাখ্যাসহ)</button>
-            <button id="anBtn" class="btn">Show Answers</button>
+          <div>
+            <span class="muted">সময়:</span>
+            <input id="qMin" type="number" min="1" max="180" value="10" style="width:80px;" />
+            <span class="muted">মিনিট</span>
           </div>
+          <span id="bankInfo" class="muted">সংরক্ষিত MCQ: ০টি</span>
+          <button id="startBtn" class="btn btn-p">Start Exam</button>
         </div>
+        <div id="examMsg" class="muted"></div>
 
-        <div id="arenaBox" style="display:none;">
-          <div class="atop">
-            <div><div id="mTag" style="font-size:.8rem;font-weight:700;color:var(--pri);"></div><strong id="aSub"></strong></div>
-            <div style="display:flex;align-items:center;gap:10px;"><span id="tBox" class="timer">10:00</span><button id="outBtn" class="btn">← ফিরে যান</button></div>
+        <div id="arena" style="display:none;">
+          <div class="row" style="justify-content:space-between; margin-top:12px;">
+            <div id="timerBox" class="timer">10:00</div>
+            <button id="submitBtn" class="btn btn-p">Submit Exam</button>
           </div>
-          <div id="qBox"></div>
-          <div id="fBar" class="foot"><span id="sumTxt"><strong>0</strong> answered</span><button id="subBtn" class="btn btn-p">Submit Exam</button></div>
-        </div>
-      </div>
-
-      <div id="p-upload" style="display:none;">
-        <div class="card">
-          <h3 style="margin-bottom:8px;">Source Upload</h3>
-          <div class="row"><input id="uDt" type="date" /><input id="uTp" type="text" placeholder="টপিকের নাম" style="flex:1;min-width:170px;" /></div>
-          <div class="row"><input id="uFl" type="file" multiple accept="image/*,.pdf,.txt" /><button id="uBtn" class="btn btn-p">আপলোড ও সেভ</button></div>
-          <ul id="sList"></ul>
+          <div id="qList"></div>
         </div>
       </div>
 
-      <div id="p-links" style="display:none;">
-        <div class="card">
-          <h3 style="margin-bottom:8px;">Facebook বা YouTube লিংক</h3>
-          <div class="row"><input id="lDt" type="date" /><input id="lTp" type="text" placeholder="টপিকের নাম" /><input id="lUr" type="text" placeholder="লিংক পেস্ট করুন..." style="flex:1;min-width:210px;" /><button id="lBtn" class="btn btn-p">সেভ</button></div>
-          <ul id="lList"></ul>
+      <!-- Source Upload Section: সোর্স আপলোড ও MCQ তৈরি -->
+      <div id="pane-up" class="box" style="display:none;">
+        <h3 style="margin-bottom:10px;">Source Upload & MCQ Maker</h3>
+        <div class="row">
+          <input id="upTopic" type="text" placeholder="টপিকের নাম" />
+          <input id="upFile" type="file" multiple accept="image/*,.pdf,.txt" />
+          <button id="upSave" class="btn btn-p">আপলোড ও সেভ</button>
         </div>
+        <ul id="srcList" class="list"></ul>
+
+        <hr style="border:none; border-top:1px solid var(--border); margin:16px 0;" />
+
+        <h4 style="margin-bottom:8px;">এই সাবজেক্ট / সোর্স থেকে MCQ বানান</h4>
+        <div class="row">
+          <input id="mkTopic" type="text" placeholder="কোন টপিক (খালি রাখলে সব)" />
+          <select id="mkCnt">
+            <option value="5">৫টি MCQ</option>
+            <option value="10" selected>১০টি MCQ</option>
+            <option value="15">১৫টি MCQ</option>
+          </select>
+          <button id="makeMcqBtn" class="btn btn-p">MCQ তৈরি করে সেভ করুন</button>
+        </div>
+        <div id="mkMsg" class="muted"></div>
+        <div id="mkPreview"></div>
+      </div>
+
+      <!-- Link Section -->
+      <div id="pane-lk" class="box" style="display:none;">
+        <h3 style="margin-bottom:10px;">Facebook বা YouTube লিংক</h3>
+        <div class="row">
+          <input id="lkTopic" type="text" placeholder="টপিকের নাম" />
+          <input id="lkUrl" type="text" placeholder="লিংক পেস্ট করুন..." style="flex:1; min-width:200px;" />
+          <button id="lkSave" class="btn btn-p">সেভ</button>
+        </div>
+        <ul id="linkList" class="list"></ul>
       </div>
     </section>
   </main>
 
   <script>
-    const SUBS = ["বাংলা ভাষা ও সাহিত্য","ইংরেজি ভাষা ও সাহিত্য","বাংলাদেশ বিষয়াবলি","আন্তর্জাতিক বিষয়াবলি","গাণিতিক যুক্তি","সাধারণ বিজ্ঞান","কম্পিউটার ও তথ্যপ্রযুক্তি","মানসিক দক্ষতা","নৈতিকতা, মূল্যবোধ ও সুশাসন","ভূগোল, পরিবেশ ও দুর্যোগ ব্যবস্থাপনা"];
-    const DEF_C = "973564775335-0qo8atg6tiiboum7pb15udocv59e4ns8.apps.googleusercontent.com";
-    const SCP = "https://www.googleapis.com/auth/drive.file";
-    const FN = "bcs_study_hub_db.json", CK = "BCS_HUB_V3", TK = "BCS_TOK_V3";
-    if (window.pdfjsLib && pdfjsLib.GlobalWorkerOptions) pdfjsLib.GlobalWorkerOptions.workerSrc = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+    const SUBJECTS = [
+      "বাংলা ভাষা ও সাহিত্য",
+      "ইংরেজি ভাষা ও সাহিত্য",
+      "বাংলাদেশ বিষয়াবলি",
+      "আন্তর্জাতিক বিষয়াবলি",
+      "গাণিতিক যুক্তি",
+      "সাধারণ বিজ্ঞান",
+      "কম্পিউটার ও তথ্যপ্রযুক্তি",
+      "মানসিক দক্ষতা",
+      "নৈতিকতা, মূল্যবোধ ও সুশাসন",
+      "ভূগোল, পরিবেশ ও দুর্যোগ ব্যবস্থাপনা"
+    ];
 
-    const st = { sub:null, tok:null, cl:null, fid:null, db:{entries:[],results:[]}, mcqs:[], ans:{}, fl:{}, mode:"exam", tm:null, sec:0 };
-    const cid = () => (localStorage.getItem("BCS_CID") || DEF_C).trim();
-    const gkey = () => (localStorage.getItem("BCS_GKEY") || "").trim();
-    const sLoc = () => { try { localStorage.setItem(CK, JSON.stringify(st.db)); } catch(_){} };
-    const lLoc = () => { try { const d = JSON.parse(localStorage.getItem(CK)||"null"); if(d && Array.isArray(d.entries)) st.db=d; } catch(_){} };
-    const badge = on => { const b
+    const STORE_KEY = "BCS_STUDY_HUB_DATA_V2";
+    const API_KEY_STORE = "BCS_STUDY_HUB_API_KEY";
+    const GEMINI_MODEL = "gemini-3.5-flash-lite";
+
+    let curSub = "";
+    let store = { sources: [], links: [], mcqsBySub: {} };
+    let mcqs = [];
+    let ans = {};
+    let flagged = {};
+    let timer = null;
+    let secLeft = 0;
+
+    function loadStore() {
+      try {
+        const d = JSON.parse(localStorage.getItem(STORE_KEY) || "null");
+        if (d) {
+          store.sources = Array.isArray(d.sources) ? d.sources : [];
+          store.links = Array.isArray(d.links) ? d.links : [];
+          store.mcqsBySub = d.mcqsBySub && typeof d.mcqsBySub === "object" ? d.mcqsBySub : {};
+        }
+      } catch (_) {}
+    }
+
+    function saveStore() {
+      try { localStorage.setItem(STORE_KEY, JSON.stringify(store)); } catch (_) {}
+    }
+
+    function getSubMcqs() {
+      return Array.isArray(store.mcqsBySub[curSub]) ? store.mcqsBySub[curSub] : [];
+    }
+
+    function updateBankInfo() {
+      const list = getSubMcqs();
+      document.getElementById("bankInfo").textContent = `সংরক্ষিত MCQ: ${list.length}টি`;
+    }
+
+    function renderHome() {
+      const grid = document.getElementById("subjGrid");
+      grid.innerHTML = "";
+      SUBJECTS.forEach((s, i) => {
+        const div = document.createElement("div");
+        div.className = "scard";
+        div.innerHTML = `<div class="num">${i + 1}</div><div>${s}</div>`;
+        div.onclick = () => openSub(s);
+        grid.appendChild(div);
+      });
+    }
+
+    function openSub(s) {
+      curSub = s;
+      clearInterval(timer);
+      document.getElementById("homeSec").style.display = "none";
+      document.getElementById("workSec").style.display = "block";
+      document.getElementById("backBtn").style.display = "inline-block";
+      document.getElementById("subjTitle").textContent = s;
+      document.getElementById("arena").style.display = "none";
+      document.getElementById("examMsg").textContent = "";
+      document.getElementById("mkMsg").textContent = "";
+      document.getElementById("mkPreview").innerHTML = "";
+      setTab("ex");
+      updateBankInfo();
+      renderLists();
+    }
+
+    function setTab(t) {
+      document.getElementById("pane-ex").style.display = t === "ex" ? "block" : "none";
+      document.getElementById("pane-up").style.display = t === "up" ? "block" : "none";
+      document.getElementById("pane-lk").style.display = t === "lk" ? "block" : "none";
+      document.getElementById("tabEx").className = t === "ex" ? "btn btn-p" : "btn";
+      document.getElementById("tabUp").className = t === "up" ? "btn btn-p" : "btn";
+      document.getElementById("tabLk").className = t === "lk" ? "btn btn-p" : "btn";
+      updateBankInfo();
+    }
+
+    function renderLists() {
+      const sl = document.getElementById("srcList");
+      sl.innerHTML = "";
+      const mySrc = store.sources.filter(x => x.sub === curSub);
+      if (!mySrc.length) {
+        sl.innerHTML = `<li class="muted">কোনো সোর্স নেই।</li>`;
+      } else {
+        mySrc.forEach(item => {
+          const li = document.createElement("li");
+          li.className = "item";
+          li.innerHTML = `<span><strong>[${item.topic || "সাধারণ"}]</strong> ${item.name}</span>`;
+          const del = document.createElement("button");
+          del.className = "btn-del";
+          del.textContent = "মুছুন";
+          del.onclick = () => {
+            store.sources = store.sources.filter(x => x !== item);
+            saveStore();
+            renderLists();
+          };
+          li.appendChild(del);
+          sl.appendChild(li);
+        });
+      }
+
+      const ll = document.getElementById("linkList");
+      ll.innerHTML = "";
+      const myLk = store.links.filter(x => x.sub === curSub);
+      if (!myLk.length) {
+        ll.innerHTML = `<li class="muted">কোনো লিংক নেই।</li>`;
+      } else {
+        myLk.forEach(item => {
+          const li = document.createElement("li");
+          li.className = "item";
+          li.innerHTML = `<span style="overflow-wrap:anywhere;"><strong>[${item.topic || "সাধারণ"}]</strong> <a href="${item.url}" target="_blank">${item.url}</a></span>`;
+          const del = document.createElement("button");
+          del.className = "btn-del";
+          del.textContent = "মুছুন";
+          del.onclick = () => {
+            store.links = store.links.filter(x => x !== item);
+            saveStore();
+            renderLists();
+          };
+          li.appendChild(del);
+          ll.appendChild(li);
+        });
+      }
+    }
+
+    async function generateMcqsWithGemini(count, topicFilter) {
+      const key = (localStorage.getItem(API_KEY_STORE) || "").trim();
+      if (!key) throw new Error("আগে 'API Key সেটআপ'-এ ক্লিক করে Key বসাও।");
+
+      const mySrc = store.sources.filter(
+        x => x.sub === curSub && (!topicFilter || (x.topic || "").toLowerCase().includes(topicFilter.toLowerCase()))
+      );
+      const myLk = store.links.filter(
+        x => x.sub === curSub && (!topicFilter || (x.topic || "").toLowerCase().includes(topicFilter.toLowerCase()))
+      );
+
+      const srcText = mySrc.map(s => `[${s.topic || "সাধারণ"}] ${s.name}${s.text ? ": " + s.text : ""}`).join("\n");
+      const lkText = myLk.map(l => `[${l.topic || "সাধারণ"}] ${l.url}`).join("\n");
+      const combined = [srcText, lkText].filter(Boolean).join("\n");
+
+      const prompt = combined
+        ? `"${curSub}" বিষয়ের নিচের সোর্স/টপিক (${topicFilter || "সব"}) থেকে ${count}টি BCS MCQ তৈরি করো। শুধু JSON অ্যারে দাও:\n[{"q":"","o":["","","",""],"a":0,"e":""}]\n\nসোর্স:\n${combined}`
+        : `"${curSub}" (${topicFilter || "গুরুত্বপূর্ণ টপিক"}) বিষয়ে ${count}টি BCS MCQ তৈরি করো। শুধু JSON অ্যারে দাও:\n[{"q":"","o":["","","",""],"a":0,"e":""}]`;
+
+      const res = await fetch(
+        `https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL}:generateContent?key=${encodeURIComponent(key)}`,
+        {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }] })
+        }
+      );
+      const json = await res.json();
+      if (json.error) throw new Error(json.error.message);
+
+      const raw = (json.candidates?.[0]?.content?.parts?.[0]?.text || "")
+        .replace(/```json|```/gi, "")
+        .trim();
+      const match = raw.match(/\[[\s\S]*\]/);
+      const parsed = JSON.parse(match ? match[0] : raw);
+      if (!Array.isArray(parsed) || !parsed.length) throw new Error("কোনো প্রশ্ন তৈরি হয়নি।");
+      return parsed;
+    }
+
+    document.getElementById("backBtn").onclick = () => {
+      clearInterval(timer);
+      document.getElementById("workSec").style.display = "none";
+      document.getElementById("homeSec").style.display = "block";
+      document.getElementById("backBtn").style.display = "none";
+    };
+
+    document.getElementById("keyBtn").onclick = () => {
+      const cur = localStorage.getItem(API_KEY_STORE) || "";
+      const val = prompt("API Key বসাও:", cur);
+      if (val !== null) {
+        localStorage.setItem(API_KEY_STORE, val.trim());
+        alert("API Key সেভ হয়েছে!");
+      }
+    };
+
+    document.getElementById("upSave").onclick = async () => {
+      const topic = document.getElementById("upTopic").value.trim();
+      const files = document.getElementById("upFile").files;
+      if (!files.length) return alert("ফাইল সিলেক্ট কর।");
+      for (const f of files) {
+        let text = "";
+        if (f.type === "text/plain" || f.name.toLowerCase().endsWith(".txt")) {
+          text = (await f.text()).slice(0, 6000);
+        }
+        store.sources.push({ sub: curSub, topic, name: f.name, text });
+      }
+      document.getElementById("upFile").value = "";
+      saveStore();
+      renderLists();
+      alert("সোর্স সেভ হয়েছে!");
+    };
+
+    document.getElementById("makeMcqBtn").onclick = async () => {
+      const topic = document.getElementById("mkTopic").value.trim();
+      const cnt = Number(document.getElementById("mkCnt").value) || 10;
+      const msg = document.getElementById("mkMsg");
+      const prev = document.getElementById("mkPreview");
+      msg.textContent = "MCQ তৈরি হচ্ছে...";
+      prev.innerHTML = "";
+
+      try {
+        const created = await generateMcqsWithGemini(cnt, topic);
+        store.mcqsBySub[curSub] = [...getSubMcqs(), ...created];
+        saveStore();
+        updateBankInfo();
+        msg.textContent = `${created.length}টি MCQ তৈরি করে সংরক্ষণ করা হয়েছে! এখন Exam ট্যাবে গিয়ে পরীক্ষা দিতে পারবি।`;
+        prev.innerHTML = created
+          .map((item, i) => `<div class="qcard"><strong>${i + 1}. ${item.q}</strong><div class="muted" style="margin-top:6px;">উত্তর: ${item.o?.[item.a] ?? ""}</div></div>`)
+          .join("");
+      } catch (err) {
+        msg.textContent = "MCQ তৈরি হয়নি: " + err.message;
+      }
+    };
+
+    document.getElementById("lkSave").onclick = () => {
+      const topic = document.getElementById("lkTopic").value.trim();
+      const url = document.getElementById("lkUrl").value.trim();
+      if (!url) return alert("লিংক দে।");
+      store.links.push({ sub: curSub, topic, url });
+      document.getElementById("lkUrl").value = "";
+      saveStore();
+      renderLists();
+      alert("লিংক সেভ হয়েছে!");
+    };
+
+    document.getElementById("startBtn").onclick = async () => {
+      const cnt = Number(document.getElementById("examCnt").value) || 10;
+      const msg = document.getElementById("examMsg");
+      let pool = [...getSubMcqs()];
+
+      if (pool.length < cnt) {
+        msg.textContent = "সংরক্ষিত প্রশ্ন কম থাকায় নতুন MCQ তৈরি হচ্ছে...";
+        try {
+          const extra = await generateMcqsWithGemini(cnt - pool.length, "");
+          store.mcqsBySub[curSub] = [...getSubMcqs(), ...extra];
+          saveStore();
+          updateBankInfo();
+          pool = [...getSubMcqs()];
+        } catch (err) {
+          msg.textContent = "পরীক্ষা শুরু হয়নি: " + err.message;
+          return;
+        }
+      }
+
+      mcqs = pool.sort(() => Math.random() - 0.5).slice(0, cnt);
+      ans = {};
+      flagged = {};
+      msg.textContent = "";
+
+      document.getElementById("arena").style.display = "block";
+      secLeft = (Number(document.getElementById("qMin").value) || 10) * 60;
+      clearInterval(timer);
+      const tb = document.getElementById("timerBox");
+      tb.classList.remove("low");
+
+      const tick = () => {
+        const m = String(Math.floor(secLeft / 60)).padStart(2, "0");
+        const s = String(secLeft % 60).padStart(2, "0");
+        tb.textContent = `${m}:${s}`;
+        if (secLeft <= 60) tb.classList.add("low");
+        if (secLeft <= 0) {
+          clearInterval(timer);
+          finishExam();
+        }
+        secLeft--;
+      };
+      tick();
+      timer = setInterval(tick, 1000);
+      renderQs(false);
+    };
+
+    function renderQs(reveal) {
+      const box = document.getElementById("qList");
+      const labels = ["A", "B", "C", "D"];
+      box.innerHTML = "";
+
+      mcqs.forEach((item, idx) => {
+        const card = document.createElement("div");
+        card.className = "qcard" + (flagged[idx] ? " fl" : "");
+
+        const head = document.createElement("div");
+        head.className = "qhead";
+        head.innerHTML = `<div>${idx + 1}. ${item.q}</div>`;
+
+        const fBtn = document.createElement("button");
+        fBtn.className = "btn";
+        fBtn.textContent = flagged[idx] ? "Flagged ✓" : "Flag";
+        fBtn.onclick = () => {
+          flagged[idx] = !flagged[idx];
+          renderQs(reveal);
+        };
+        head.appendChild(fBtn);
+        card.appendChild(head);
+
+        (item.o || []).forEach((optTxt, oIdx) => {
+          const op = document.createElement("div");
+          op.className = "opt";
+          if (ans[idx] === oIdx) op.classList.add("sel");
+          if (reveal) {
+            if (oIdx === item.a) op.classList.add("ok");
+            else if (ans[idx] === oIdx) op.classList.add("bad");
+          }
+          op.innerHTML = `<strong>${labels[oIdx]}.</strong> ${optTxt}`;
+          op.onclick = () => {
+            if (reveal) return;
+            ans[idx] = oIdx;
+            renderQs(false);
+          };
+          card.appendChild(op);
+        });
+
+        if (reveal) {
+          const exp = document.createElement("div");
+          exp.className = "exp";
+          exp.innerHTML = `<strong>সঠিক উত্তর: ${labels[item.a]}</strong> — ${item.e || ""}`;
+          card.appendChild(exp);
+        }
+
+        box.appendChild(card);
+      });
+    }
+
+    function finishExam() {
+      clearInterval(timer);
+      let ok = 0, bad = 0;
+      mcqs.forEach((item, i) => {
+        if (ans[i] !== undefined) {
+          if (ans[i] === item.a) ok++;
+          else bad++;
+        }
+      });
+      const score = ok - bad * 0.5;
+      document.getElementById("timerBox").textContent = `স্কোর: ${score}`;
+      alert(`পরীক্ষা শেষ!\nসঠিক: ${ok}\nভুল: ${bad}\nনম্বর: ${score}`);
+      renderQs(true);
+    }
+
+    document.getElementById("submitBtn").onclick = finishExam;
+
+    loadStore();
+    renderHome();
+  </script>
+</body>
+</html>
